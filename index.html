@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="th">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -54,7 +54,7 @@ body { font-family:'Itim', cursive; background:var(--cream); color:var(--dark); 
 .form-section { background:#fff; border-radius:20px; padding:24px 20px; margin-bottom:18px; border:1.5px solid var(--light); }
 .field { margin-bottom:16px; }
 .field label { display:block; font-size:1.05rem; color:var(--mid); margin-bottom:8px; font-weight:bold;}
-input[type="text"], input[type="number"], input[type="email"], textarea, select { width:100%; padding:12px; border:1.5px solid var(--light); border-radius:10px; font-family:'Itim', cursive; font-size:1rem; background:var(--cream); outline:none; transition:0.2s; }
+input[type="tel"], input[type="password"], input[type="text"], input[type="number"], input[type="email"], textarea, select { width:100%; padding:12px; border:1.5px solid var(--light); border-radius:10px; font-family:'Itim', cursive; font-size:1rem; background:var(--cream); outline:none; transition:0.2s; }
 input:focus, textarea:focus, select:focus { border-color:var(--cookie); background:#fff; }
 
 .radio-group { display:flex; flex-direction:column; gap:10px; }
@@ -142,6 +142,14 @@ footer a { color:var(--dark); text-decoration:none; cursor:pointer; font-weight:
   color: var(--cookie);
   transform: scale(1.1);
 }
+.img-preview { width:100%; max-height:100px; object-fit:contain; border-radius:8px; }
+.edit-menu-row > div { min-width:0; }
+@media (max-width:520px) {
+  .edit-menu-row { grid-template-columns:1fr; }
+  .img-upload-box { display:grid; grid-template-columns:70px 1fr; gap:8px; align-items:center; }
+  .img-upload-box input[type="file"] { grid-column:1 / -1; }
+  #ownerPage > .header { flex-wrap:wrap; gap:8px; }
+}
 </style>
 </head>
 <body>
@@ -167,17 +175,17 @@ footer a { color:var(--dark); text-decoration:none; cursor:pointer; font-weight:
     <div class="mode-card" id="btnModeCookie" onclick="selectMode('cookie')">
       <div class="mode-icon">🍪</div>
       <div class="mode-title">สั่งขนม / คุกกี้</div>
-      <div style="font-size:0.9rem; color:var(--mid); margin-top:5px;">Homemade Cookies</div>
+      <div style="font-size:0.9rem; color:var(--mid); margin-top:5px;">เปิดรับ 9 ก.ย. – 10 ต.ค. 2026 (เวลาไทย)</div>
     </div>
     <div class="mode-card" id="btnModeMerch" onclick="selectMode('merch')">
       <div class="mode-icon">✨</div>
       <div class="mode-title">สั่งสินค้า / เซ็ตสินค้า</div>
-      <div style="font-size:0.9rem; color:var(--mid); margin-top:5px;">Pre-order Merchandise</div>
+      <div style="font-size:0.9rem; color:var(--mid); margin-top:5px;">สินค้ามีสต็อกและพรีออเดอร์</div>
     </div>
-    <div class="mode-card" onclick="showPage('payBalancePage')" style="border-color:var(--green); background:#f4fcf6;">
-      <div class="mode-icon">💸</div>
-      <div class="mode-title" style="color:var(--green);">แจ้งชำระยอดคงเหลือ</div>
-      <div style="font-size:0.9rem; color:var(--green); margin-top:5px;">สำหรับคนที่มัดจำไว้ 30%</div>
+    <div class="mode-card" id="btnModeDigital" onclick="selectMode('digital')">
+      <div class="mode-icon">💻</div>
+      <div class="mode-title">Digital Product</div>
+      <div style="font-size:0.9rem; color:var(--mid); margin-top:5px;">ส่งทางอีเมล ไม่มีค่าจัดส่ง</div>
     </div>
   </div>
 </div>
@@ -187,7 +195,6 @@ footer a { color:var(--dark); text-decoration:none; cursor:pointer; font-weight:
   <div class="header">
     <h1 id="modeTitle">เลือกสินค้า</h1>
     <p>STEP 1: เลือกรายการที่ต้องการ 🛒</p>
-    <span style="color:var(--green); font-weight:bold;">ทุกการสั่งซื้อ 250 บาท จะได้รับบัตรสุ่มกาชาคุกกี้ 1 ใบนะคะ✨</span>
   </div>
   <div class="items-list" id="menuList"></div>
   <button class="btn btn-primary" onclick="goToShipping()">ถัดไป (กรอกข้อมูลจัดส่ง) ✦</button>
@@ -200,20 +207,20 @@ footer a { color:var(--dark); text-decoration:none; cursor:pointer; font-weight:
     <p>STEP 2: กรอกข้อมูลให้ครบถ้วน 📦</p>
   </div>
   <div class="form-section">
-    <div class="field">
+    <div class="field" id="deliveryMethodField">
       <label>วิธีการรับสินค้า *</label>
       <div class="radio-group">
-        <label class="radio-label active" id="label-shipping">
-          <input type="radio" name="delivMethod" value="shipping" checked onchange="toggleAddress()"> 🚚 จัดส่งตามที่อยู่ (มีค่าจัดส่ง)
+        <label class="radio-label active" id="label-standard">
+          <input type="radio" name="delivMethod" value="standard" checked onchange="toggleAddress()"> 🚚 ส่งแบบธรรมดา — 50 บาท
         </label>
-        <label class="radio-label" id="label-pickup">
-          <input type="radio" name="delivMethod" value="pickup" onchange="toggleAddress()"> 🎪 รับที่งาน Vworld (ฟรีค่าจัดส่ง)
+        <label class="radio-label" id="label-ems">
+          <input type="radio" name="delivMethod" value="ems" onchange="toggleAddress()"> 📦 ส่งแบบ EMS — 90 บาท
         </label>
       </div>
     </div>
     <div class="field"><label>ชื่อ-นามสกุล *</label><input type="text" id="fname" placeholder="ชื่อของคุณลูกค้า"></div>
     <div class="field"><label>อีเมล (Email) *</label><input type="email" id="femail" placeholder="example@email.com"></div>
-    <div class="field"><label>เบอร์โทรศัพท์*</label><input type="text" id="fphone" placeholder="ช่องทางการติดต่อ"></div>
+    <div class="field"><label>เบอร์โทรศัพท์*</label><input type="tel" id="fphone" inputmode="numeric" autocomplete="tel" maxlength="16" placeholder="เช่น 0812345678 (ขึ้นต้นด้วย 0)"></div>
     <div class="field" id="addressFieldContainer">
       <label>ที่อยู่จัดส่ง *</label>
       <textarea id="faddress" placeholder="บ้านเลขที่ ถนน ตำบล อำเภอ จังหวัด รหัสไปรษณีย์"></textarea>
@@ -230,30 +237,6 @@ footer a { color:var(--dark); text-decoration:none; cursor:pointer; font-weight:
     <div id="reviewItems" style="margin-bottom:10px;"></div>
     <div class="r-shipping"><span>ค่าสินค้า (Subtotal)</span><span id="reviewSubtotal">฿0</span></div>
     <div class="r-shipping" style="border:none;"><span>ค่าจัดส่ง (Shipping)</span><span id="reviewShipping">฿0</span></div>
-    
-    <div class="r-shipping" style="border:none; padding-top:10px; border-top:1px dashed var(--light); display:none;" id="reviewCardsArea">
-      <span style="color:var(--green); font-weight:bold;">🎟️ บัตรสุ่มกาชาคุกกี้ที่ได้รับ</span>
-      <span id="reviewCards" style="color:var(--green); font-weight:bold; font-size:1.2rem;">0 ใบ</span>
-    </div>
-
-    <div id="reviewExclusive" style="display:none; text-align:center; color:var(--cookie); background:#fffbf5; border: 1.5px dashed var(--cookie); padding:12px; border-radius:12px; margin-top:15px; font-weight:bold; font-size: 1.05rem;">
-      🎉 ถ้ายอดสั่งซื้อถึง 1,000 บาท<br>จะได้รับ Exclusive voice pack จากอารินะทางอีเมล์นะคะ 💌<br>และจะได้รับบัตรสุ่มกาชาคุกกี้อีก 4 ใบ!
-    </div>
-  </div>
-
-  <div class="form-section">
-    <div class="section-label">รูปแบบการชำระเงิน</div>
-    <div class="radio-group">
-      <label class="radio-label active" id="label-pay100">
-        <input type="radio" name="payMethod" value="100" checked onchange="updatePaymentMode()"> 💳 ชำระเต็มจำนวน 100%
-      </label>
-      <label class="radio-label" id="label-pay30">
-        <input type="radio" name="payMethod" value="30" onchange="updatePaymentMode()"> ⏳ มัดจำ 30% (สั่งซื้อล่วงหน้า)
-      </label>
-    </div>
-    <div id="depositWarning" style="display:none; font-size:0.9rem; color:var(--red); margin-top:10px; line-height:1.4; background:#fbe4e9; padding:10px; border-radius:8px;">
-      ⚠️ <b>เงื่อนไขมัดจำ:</b> ขอสงวนสิทธิ์ไม่คืนเงินหากยกเลิกออเดอร์หลังวันที่ 14 และอารินะจะจัดส่งสินค้าเมื่อชำระส่วนที่เหลือครบถ้วนแล้วเท่านั้นค่ะ
-    </div>
   </div>
 
   <div class="r-box" style="text-align:center; background:#fffbf5;">
@@ -268,22 +251,6 @@ footer a { color:var(--dark); text-decoration:none; cursor:pointer; font-weight:
 
   <button class="btn btn-primary" id="btnConfirm" onclick="confirmOrder()">ยืนยันและสั่งซื้อ</button>
   <button class="btn btn-secondary" id="btnCancelReview" onclick="showPage('shippingPage')">กลับไปแก้ไขข้อมูล</button>
-</div>
-
-<div id="payBalancePage" class="page container">
-  <button class="btn-secondary btn-small" style="margin-bottom:20px;" onclick="showPage('selectPage')">← ย้อนกลับ</button>
-  <div class="header">
-    <h1 style="color:var(--green);">แจ้งชำระยอดคงเหลือ</h1>
-    <p>สำหรับลูกค้าที่มัดจำ 30% ไว้แล้ว ✨</p>
-  </div>
-  <div class="form-section" style="border-color:var(--green);">
-    <div class="field"><label>ชื่อ-นามสกุลที่สั่งซื้อ *</label><input type="text" id="bname" placeholder="ชื่อที่ใช้สั่งซื้อออเดอร์"></div>
-    <div class="field"><label>อีเมล (Email) *</label><input type="email" id="bemail" placeholder="example@email.com"></div>
-    <div class="field"><label>เบอร์โทรศัพท์*</label><input type="text" id="bphone" placeholder="ช่องทางการติดต่อ"></div>
-    <div class="field"><label>ยอดเงินที่โอนเพิ่ม (฿) *</label><input type="number" id="bamount" placeholder="ยอดเงินส่วนที่เหลือ"></div>
-    <div class="field"><label>หมายเหตุ(optional)</label><input type="text" id="bnotes" placeholder="สิ่งที่อยากบอกอารินะ"></div>
-  </div>
-  <button class="btn btn-primary" id="btnSubmitBalance" style="background:var(--green);" onclick="submitBalance()">แจ้งโอนเงิน ✦</button>
 </div>
 
 <div id="thankPage" class="page container" style="text-align:center; padding-top:40px;">
@@ -312,7 +279,7 @@ footer a { color:var(--dark); text-decoration:none; cursor:pointer; font-weight:
   <div class="admin-login-box">
     <h2 style="font-family: 'Lora';">Admin Access</h2>
     <div class="field" style="margin-top:20px;">
-      <input type="password" id="adminPin" placeholder="Enter PIN" style="text-align:center;">
+      <input type="password" id="adminPin" autocomplete="current-password" onkeydown="if(event.key==='Enter') loginAdmin()" placeholder="Enter PIN" style="text-align:center;">
     </div>
     <button class="btn btn-primary" onclick="loginAdmin()">Login</button>
     <button class="btn btn-secondary" onclick="showPage('selectPage')">Cancel</button>
@@ -323,6 +290,7 @@ footer a { color:var(--dark); text-decoration:none; cursor:pointer; font-weight:
   <div class="header" style="text-align:left; margin-bottom:20px; display:flex; justify-content:space-between; align-items:center;">
     <h2 style="font-family:'Lora'; margin:0;">Dashboard</h2>
     <button class="btn btn-secondary btn-small" style="width:auto; margin:0;" onclick="showPage('selectPage')">View Shop ↗</button>
+    <button class="btn btn-secondary btn-small" style="width:auto; margin:0;" onclick="logoutAdmin()">ออกจากระบบ</button>
   </div>
   <div class="nav-bar">
     <div class="nav-btn active" onclick="switchAdminTab('tabSummary', this)">📊 Summary</div>
@@ -341,7 +309,7 @@ footer a { color:var(--dark); text-decoration:none; cursor:pointer; font-weight:
     <div class="sub-nav">
       <button class="sub-nav-btn active" id="btnViewCookie" onclick="renderAdminOrders('cookie')">🍪 ออเดอร์ขนม</button>
       <button class="sub-nav-btn" id="btnViewMerch" onclick="renderAdminOrders('merch')">✨ ออเดอร์สินค้า</button>
-      <button class="sub-nav-btn" id="btnViewBalance" onclick="renderAdminOrders('balance')" style="border-color:var(--green); color:var(--green);">💸 จ่ายยอดคงเหลือ</button>
+      <button class="sub-nav-btn" id="btnViewDigital" onclick="renderAdminOrders('digital')">💻 ออเดอร์ Digital</button>
     </div>
     <button class="btn btn-secondary" style="margin-bottom:15px;" onclick="loadAdminData()">Refresh Orders ↻</button>
     <div id="adminOrdersList"></div>
@@ -359,7 +327,8 @@ footer a { color:var(--dark); text-decoration:none; cursor:pointer; font-weight:
       </div>
       <div class="field"><label>ชื่อร้าน</label><input type="text" id="setShopName"></div>
       <div class="field"><label>ข้อความต้อนรับ</label><textarea id="setShopDesc"></textarea></div>
-      <div class="field"><label>ค่าจัดส่ง (฿) - ฟรีถ้ารับงาน Vworld</label><input type="number" id="setShippingFee"></div>
+      <div class="field"><label>ค่าจัดส่ง</label><p>ธรรมดา 50 บาท / EMS 90 บาท</p></div>
+      <p>ขนมเปิดรับวันที่ 9 ก.ย. – 10 ต.ค. 2026 ตามเวลาไทย สินค้าเลือกได้ทั้งมีสต็อกและพรีออเดอร์ไม่จำกัดจำนวน (สต็อกนับรวมทุกขนาดของรายการเดียวกัน)</p>
       <div class="field"><label>Theme Color (คลิกเพื่อเลือกสี)</label><input type="color" id="setThemeColor" style="height:50px; cursor:pointer; padding: 5px;"></div>
       <div class="field">
         <label>ภาพพื้นหลัง (วางลิงก์รูป หรือ อัปโหลดจากเครื่อง)</label>
@@ -378,29 +347,89 @@ footer a { color:var(--dark); text-decoration:none; cursor:pointer; font-weight:
       <div class="section-label" style="display:flex; justify-content:space-between; align-items:center;">✨ สินค้า / เซ็ตสินค้า <button class="btn btn-secondary btn-small" style="width:auto; margin:0;" onclick="addMenuItem('merch')">+ เพิ่มสินค้า</button></div>
       <div id="menuEditorList_merch"></div>
     </div>
+    <div class="form-section">
+      <div class="section-label" style="display:flex; justify-content:space-between; align-items:center;">💻 Digital Product <button class="btn btn-secondary btn-small" style="width:auto; margin:0;" onclick="addMenuItem('digital')">+ เพิ่มสินค้า Digital</button></div>
+      <div id="menuEditorList_digital"></div>
+    </div>
     <button class="btn btn-primary" id="btnSaveAdmin" onclick="saveAdminSettings()">Save All Settings & Menu</button>
   </div>
 </div>
 
-<footer><a onclick="showPage('adminLoginPage')">Admin Login</a></footer>
+<footer>Arina Shop ✨</footer>
 
 <script>
 // ════════════════════════════════════════════════════════════
-const API_URL = "https://script.google.com/macros/s/AKfycbwuDnms9rcXGIif9yoUMfs45FoVzXr2zG6-QPTPxarKFM2VPpkbXtOOCm7wHcPLfAh_/exec"; 
-const ADMIN_PIN = "admin8616";
+const API_URL = "https://script.google.com/macros/s/AKfycbw98ERQWnshRags5uKZohfWMOpPIY7rAv_686IS55KiVDZ7ceGMWARzyUHhPZXI6N80/exec"; 
 // ════════════════════════════════════════════════════════════
 
 let SHOP_SETTINGS = {};
 let MENU = [];      
 let MERCH_MENU = []; 
+let DIGITAL_MENU = [];
 let ORDERS = [];    
 let MERCH_ORDERS = []; 
-let BALANCE_PAYMENTS = [];
+let DIGITAL_ORDERS = [];
 
 let cartCookie = {};
 let cartMerch = {};
+let cartDigital = {};
 let currentMode = "cookie"; 
 let currentOrder = null;
+let adminLoggedIn = false;
+let adminToken = "";
+let adminRevision = 0;
+let orderRequestId = null;
+const SHIPPING = { standard: { fee: 50, label: 'ส่งแบบธรรมดา' }, ems: { fee: 90, label: 'ส่งแบบ EMS' } };
+function escapeHtml(value) { return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function cookieDateOpen(now = new Date()) {
+  return now >= new Date('2026-09-09T00:00:00+07:00') && now < new Date('2026-10-11T00:00:00+07:00');
+}
+function canOrder(mode) { return SHOP_SETTINGS.isOpen !== false && (mode !== 'cookie' || (SHOP_SETTINGS.isCookieOpen !== false && cookieDateOpen())); }
+function isPreorder(item) { return item?.saleType === 'preorder'; }
+function stockOf(item) { const n=Number(item?.stock); return item?.stock !== '' && item?.stock != null && Number.isSafeInteger(n) && n >= 0 ? n : 0; }
+function cartCount(cart,id) { return Object.entries(cart).reduce((sum,[key,qty]) => sum + (key.split('|')[0] === String(id) ? qty : 0), 0); }
+function modeCart(mode) { return mode === 'cookie' ? cartCookie : mode === 'merch' ? cartMerch : cartDigital; }
+function modeMenu(mode) { return mode === 'cookie' ? MENU : mode === 'merch' ? MERCH_MENU : DIGITAL_MENU; }
+function modeHasStock(mode) { return mode === 'merch' || mode === 'digital'; }
+function allowAdd(id,delta=1) {
+  if(!canOrder(currentMode)) { alert('ขณะนี้ปิดรับออเดอร์หมวดนี้ค่ะ ขนมเปิด 9 ก.ย. – 10 ต.ค. 2026'); return false; }
+  const item = modeMenu(currentMode).find(m => String(m.id)===String(id));
+  if(modeHasStock(currentMode) && !isPreorder(item) && cartCount(modeCart(currentMode),id)+delta > stockOf(item)) { alert('จำนวนสินค้าเกินสต็อกที่เหลือค่ะ'); return false; }
+  return true;
+}
+function validateCart() {
+  if(!canOrder(currentMode)) { alert('ขณะนี้ปิดรับออเดอร์หมวดนี้ค่ะ ขนมเปิด 9 ก.ย. – 10 ต.ค. 2026'); return false; }
+  const cart = modeCart(currentMode);
+  const menu = modeMenu(currentMode);
+  if(!Object.keys(cart).length) { alert('กรุณาเลือกสินค้าอย่างน้อย 1 ชิ้นค่ะ'); return false; }
+  for(const [key,qty] of Object.entries(cart)) {
+    const [id,size] = key.split('|');
+    const item=menu.find(m => String(m.id)===id);
+    if(!item || !Number.isSafeInteger(qty) || qty <= 0 || (size && !parseSizes(item.sizes).some(s=>s.name===size)) || (modeHasStock(currentMode) && !isPreorder(item) && cartCount(cart,id)>stockOf(item))) {
+      alert('รายการสินค้าหรือสต็อกเปลี่ยนแปลง กรุณาเลือกสินค้าใหม่ค่ะ'); return false;
+    }
+  }
+  return true;
+}
+function readPhone(id) {
+  const value = document.getElementById(id).value.replace(/[\s()-]/g,'');
+  if(!/^0\d{8,9}$/.test(value)) { alert('กรุณากรอกเบอร์โทร 9–10 หลัก โดยมีเลข 0 นำหน้าค่ะ'); return null; }
+  document.getElementById(id).value = value;
+  return value;
+}
+function routeAdmin() { if(location.hash === '#admin') showPage(adminLoggedIn ? 'ownerPage' : 'adminLoginPage'); }
+window.addEventListener('hashchange',routeAdmin);
+async function postData(payload) {
+  if(['saveAdminSettings','getAdminData'].includes(payload.action)) payload.token = adminToken;
+  const response=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});
+  if(!response.ok) throw Error('ส่งข้อมูลไม่สำเร็จ');
+  const raw=await response.text();
+  let data;
+  try { data=JSON.parse(raw); } catch { throw Error('ไม่พบการยืนยันจากระบบ กรุณาติดต่อร้านเพื่อตรวจสอบก่อนส่งซ้ำ'); }
+  if(data.success === false || data.ok === false || data.error || data.status === 'error') throw Error(data.message || data.error || 'บันทึกไม่สำเร็จ');
+  if(!(data.success === true || data.ok === true || data.status === 'success')) throw Error('ยังยืนยันการบันทึกไม่ได้ กรุณาติดต่อร้านเพื่อตรวจสอบก่อนส่งซ้ำ');
+  return data;
+}
 
 function parseSizes(sizeStr) {
   if (!sizeStr) return [];
@@ -421,9 +450,16 @@ window.onload = () => {
       SHOP_SETTINGS = data.settings;
       MENU = data.menu;
       MERCH_MENU = data.merchMenu || [];
+      DIGITAL_MENU = data.digitalMenu || [];
       applyShopSettings();
       document.getElementById('loadingScreen').style.display = 'none';
-      showPage('selectPage');
+      if(location.hash === '#admin') routeAdmin(); else showPage('selectPage');
+    }).catch(() => {
+      document.getElementById('loadingScreen').style.display = 'none';
+      document.getElementById('closedBanner').textContent = 'โหลดข้อมูลร้านไม่สำเร็จ กรุณารีเฟรชเพื่อลองอีกครั้งค่ะ';
+      document.getElementById('closedBanner').style.display = 'block';
+      document.getElementById('selectModesArea').style.display = 'none';
+      routeAdmin();
     });
 };
 
@@ -439,10 +475,10 @@ function applyShopSettings() {
     document.getElementById('selectModesArea').style.display = 'flex';
     
     const btnCookie = document.getElementById('btnModeCookie');
-    if(SHOP_SETTINGS.isCookieOpen === false) {
+    if(!canOrder('cookie')) {
       btnCookie.style.opacity = '0.5';
       btnCookie.style.pointerEvents = 'none';
-      btnCookie.querySelector('.mode-title').innerHTML = "สั่งขนม / คุกกี้<br><span style='font-size:1rem; color:var(--red);'>(ปิดรับชั่วคราว)</span>";
+      btnCookie.querySelector('.mode-title').innerHTML = "สั่งขนม / คุกกี้<br><span style='font-size:1rem; color:var(--red);'>(เปิด 9 ก.ย. – 10 ต.ค. 2026)</span>";
     } else {
       btnCookie.style.opacity = '1';
       btnCookie.style.pointerEvents = 'auto';
@@ -455,19 +491,21 @@ function applyShopSettings() {
 }
 
 function selectMode(mode) {
+  if(!canOrder(mode)) return alert('ขณะนี้ปิดรับออเดอร์หมวดนี้ค่ะ');
   currentMode = mode;
-  document.getElementById('modeTitle').innerHTML = mode === 'cookie' ? "สั่งขนม / คุกกี้ 🍪" : "สั่งสินค้า / เซ็ตสินค้า ✨";
+  document.getElementById('modeTitle').innerHTML = mode === 'cookie' ? "สั่งขนม / คุกกี้ 🍪" : mode === 'merch' ? "สั่งสินค้า / เซ็ตสินค้า ✨" : "Digital Product 💻";
   renderMenu();
   showPage('orderPage');
 }
 
 function renderMenu() {
-  const targetMenu = currentMode === 'cookie' ? MENU : MERCH_MENU;
-  const targetCart = currentMode === 'cookie' ? cartCookie : cartMerch;
+  const targetMenu = modeMenu(currentMode);
+  const targetCart = modeCart(currentMode);
+  const modeIcon = currentMode === 'cookie' ? '🍪' : currentMode === 'merch' ? '✨' : '💻';
 
   document.getElementById('menuList').innerHTML = targetMenu.map(m => {
     const sizes = parseSizes(m.sizes);
-    const imgHtml = m.image ? `<img src="${m.image}" class="item-img" onclick="event.stopPropagation(); openImageModal('${m.image}')">` : `<div class="item-img">${currentMode === 'cookie'?'🍪':'✨'}</div>`;
+    const imgHtml = m.image ? `<img src="${m.image}" class="item-img" onclick="event.stopPropagation(); openImageModal('${m.image}')">` : `<div class="item-img">${modeIcon}</div>`;
 
     if (sizes.length > 0) {
         let sizesHtml = sizes.map(sz => {
@@ -492,7 +530,7 @@ function renderMenu() {
           <div style="display:flex; gap:14px; align-items:center;">
               ${imgHtml}
               <div class="item-info">
-                <strong>${m.name}</strong><span>${m.desc}</span>
+                <strong>${escapeHtml(m.name)}</strong><span>${escapeHtml(m.desc)}</span>${modeHasStock(currentMode) ? '<span style="color:var(--green);font-weight:bold;">' + (isPreorder(m) ? 'พรีออเดอร์ — ไม่จำกัดจำนวน' : stockOf(m) > 0 ? 'เหลือในคลัง ' + stockOf(m) + ' ชิ้น' : 'สินค้าหมด / ยังไม่เปิดสต็อก') + '</span>' : ''}
               </div>
           </div>
           <div style="margin-top:5px;">${sizesHtml}</div>
@@ -503,7 +541,7 @@ function renderMenu() {
         <div class="item-row ${isSelected ? 'selected' : ''}" id="row-${m.id}" onclick="toggleItem('${m.id}')">
           ${imgHtml}
           <div class="item-info">
-            <strong>${m.name}</strong><span>${m.desc}</span>
+            <strong>${escapeHtml(m.name)}</strong><span>${escapeHtml(m.desc)}</span>${modeHasStock(currentMode) ? '<span style="color:var(--green);font-weight:bold;">' + (isPreorder(m) ? 'พรีออเดอร์ — ไม่จำกัดจำนวน' : stockOf(m) > 0 ? 'เหลือในคลัง ' + stockOf(m) + ' ชิ้น' : 'สินค้าหมด / ยังไม่เปิดสต็อก') + '</span>' : ''}
             <div class="qty-wrap" style="${isSelected ? 'display:flex;' : 'display:none;'}" onclick="event.stopPropagation()">
               <div class="qbtn" onclick="changeQty('${m.id}',-1)">-</div>
               <div class="qnum" id="q-${m.id}">${targetCart[m.id] || 1}</div>
@@ -517,7 +555,8 @@ function renderMenu() {
 }
 
 function toggleSizeItem(id, sizeName) {
-    const targetCart = currentMode === 'cookie' ? cartCookie : cartMerch;
+    const targetCart = modeCart(currentMode);
+    if(!targetCart[`${id}|${sizeName}`] && !allowAdd(id)) return;
     const cartKey = `${id}|${sizeName}`;
     if (targetCart[cartKey]) delete targetCart[cartKey];
     else targetCart[cartKey] = 1;
@@ -525,7 +564,8 @@ function toggleSizeItem(id, sizeName) {
 }
 
 function changeSizeQty(id, sizeName, delta) {
-    const targetCart = currentMode === 'cookie' ? cartCookie : cartMerch;
+    if(delta > 0 && !allowAdd(id,delta)) return;
+    const targetCart = modeCart(currentMode);
     const cartKey = `${id}|${sizeName}`;
     if (!targetCart[cartKey]) {
         if(delta > 0) targetCart[cartKey] = delta;
@@ -537,14 +577,16 @@ function changeSizeQty(id, sizeName, delta) {
 }
 
 function toggleItem(id) {
-  const targetCart = currentMode === 'cookie' ? cartCookie : cartMerch;
+  const targetCart = modeCart(currentMode);
+  if(!targetCart[id] && !allowAdd(id)) return;
   if (targetCart[id]) delete targetCart[id];
   else targetCart[id] = 1;
   renderMenu();
 }
 
 function changeQty(id, delta) {
-  const targetCart = currentMode === 'cookie' ? cartCookie : cartMerch;
+  if(delta > 0 && !allowAdd(id,delta)) return;
+  const targetCart = modeCart(currentMode);
   if (!targetCart[id]) {
       if(delta > 0) targetCart[id] = delta;
   } else {
@@ -555,40 +597,40 @@ function changeQty(id, delta) {
 }
 
 function goToShipping() {
-  const targetCart = currentMode === 'cookie' ? cartCookie : cartMerch;
+  if(!validateCart()) return;
+  const targetCart = modeCart(currentMode);
   if (Object.keys(targetCart).length === 0) return alert('กรุณาเลือกสินค้าอย่างน้อย 1 ชิ้นค่ะ ✨');
+  const isDigital = currentMode === 'digital';
+  document.getElementById('deliveryMethodField').style.display = isDigital ? 'none' : 'block';
+  document.getElementById('addressFieldContainer').style.display = isDigital ? 'none' : 'block';
   showPage('shippingPage');
 }
 
 function toggleAddress() {
   const method = document.querySelector('input[name="delivMethod"]:checked').value;
-  if(method === 'shipping') {
-    document.getElementById('addressFieldContainer').style.display = 'block';
-    document.getElementById('label-shipping').classList.add('active');
-    document.getElementById('label-pickup').classList.remove('active');
-  } else {
-    document.getElementById('addressFieldContainer').style.display = 'none';
-    document.getElementById('label-pickup').classList.add('active');
-    document.getElementById('label-shipping').classList.remove('active');
-  }
+  document.getElementById('addressFieldContainer').style.display = 'block';
+  ['standard','ems'].forEach(id => document.getElementById('label-'+id).classList.toggle('active',id===method));
 }
 
 function goToReview() {
+  if(!validateCart()) return;
   const name = document.getElementById('fname').value.trim();
-  const phone = document.getElementById('fphone').value.trim();
+  const phone = readPhone('fphone');
+  if(!phone) return;
   const email = document.getElementById('femail').value.trim();
   const notes = document.getElementById('fnotes').value.trim();
-  const delivMethod = document.querySelector('input[name="delivMethod"]:checked').value;
+  const isDigital = currentMode === 'digital';
+  const delivMethod = isDigital ? null : document.querySelector('input[name="delivMethod"]:checked').value;
   let address = "";
 
   if (!name || !phone || !email) return alert('กรุณากรอกชื่อ, เบอร์โทร และ อีเมล ให้ครบถ้วนค่ะ');
-  if (delivMethod === 'shipping') {
+  if (!isDigital) {
     address = document.getElementById('faddress').value.trim();
     if (!address) return alert('กรุณากรอกที่อยู่จัดส่งค่ะ');
   }
 
-  const targetCart = currentMode === 'cookie' ? cartCookie : cartMerch;
-  const targetMenu = currentMode === 'cookie' ? MENU : MERCH_MENU;
+  const targetCart = modeCart(currentMode);
+  const targetMenu = modeMenu(currentMode);
   
   const items = Object.entries(targetCart).map(([cartKey, qty]) => {
     if (cartKey.includes('|')) {
@@ -604,45 +646,32 @@ function goToReview() {
   });
   
   const subtotal = items.reduce((s, i) => s+i.subtotal, 0);
-  const randomCards = Math.floor(subtotal / 250);
-  const shipping = delivMethod === 'shipping' ? (Number(SHOP_SETTINGS.shippingFee) || 0) : 0;
+  
+  const shipping = isDigital ? 0 : SHIPPING[delivMethod].fee;
   const grandTotal = subtotal + shipping;
 
   const itemsForDb = [...items];
-  
-  if(subtotal >= 0) {
-    itemsForDb.push({ name: "🎁 Exclusive Voice Pack (ส่งทางอีเมล)", qty: 1, subtotal: 0 });
-    document.getElementById('reviewExclusive').style.display = 'block';
-  } else {
-    document.getElementById('reviewExclusive').style.display = 'none';
-  }
-
-  if(shipping > 0) itemsForDb.push({ name: "+ ค่าจัดส่ง", qty: 1, subtotal: shipping });
+  if(shipping > 0) itemsForDb.push({ name: "+ " + SHIPPING[delivMethod].label, qty: 1, subtotal: shipping });
 
   currentOrder = {
-    action: "newOrder", orderType: currentMode,
+    action: "newOrder", orderType: currentMode, requestId: orderRequestId || (orderRequestId = crypto.randomUUID()),
     time: new Date().toLocaleString('th-TH'),
-    name, phone, email, address: delivMethod === 'shipping' ? `[จัดส่ง] ${address}` : `[รับที่งาน Vworld]`, notes, 
-    items: itemsForDb, total: grandTotal, randomCards: randomCards 
+    name, phone, email, address: isDigital ? '' : `[${SHIPPING[delivMethod].label}] ${address}`, notes,
+    shippingMethod: isDigital ? '' : delivMethod, shippingFee: shipping,
+    lineItems: Object.entries(targetCart).map(([key, qty]) => ({ productId: key.split('|')[0], size: key.split('|')[1] || '', qty })), 
+    items: itemsForDb, total: grandTotal 
   };
 
   document.getElementById('reviewItems').innerHTML = items.map(it => 
     `<div class="r-item"><span>${it.name} (x${it.qty})</span><span>฿${it.subtotal}</span></div>`
   ).join('');
   document.getElementById('reviewSubtotal').textContent = `฿${subtotal}`;
-  document.getElementById('reviewShipping').textContent = shipping === 0 ? "ฟรี (Free)" : `฿${shipping}`;
+  document.getElementById('reviewShipping').textContent = isDigital ? 'ส่งทางอีเมล (ฟรี)' : (shipping === 0 ? "ฟรี (Free)" : `฿${shipping}`);
   
-  if(randomCards > 0) {
-    document.getElementById('reviewCardsArea').style.display = 'flex';
-    document.getElementById('reviewCards').textContent = randomCards + " ใบ";
-  } else {
-    document.getElementById('reviewCardsArea').style.display = 'none';
-  }
-  
-  if(delivMethod === 'shipping') document.getElementById('reviewAddress').innerHTML = "📍 จัดส่งถึงบ้าน:<br>" + address.replace(/\n/g,'<br>');
-  else document.getElementById('reviewAddress').innerHTML = "🎪 <b>รับสินค้าด้วยตัวเองที่งาน Vworld</b>";
-  
-  document.getElementById('reviewContact').innerHTML = `${name} <br><span style="font-size:0.9rem; font-weight:normal; color:var(--mid);">📞 ${phone} | ✉️ ${email}</span>`;
+  document.getElementById('reviewAddress').innerHTML = isDigital
+    ? '✉️ จัดส่งไฟล์/ลิงก์ให้ทางอีเมลหลังยืนยันออเดอร์'
+    : '📍 ' + SHIPPING[delivMethod].label + ':<br>' + escapeHtml(address).replace(/\n/g,'<br>');
+  document.getElementById('reviewContact').textContent = name + ' | 📞 ' + phone + ' | ✉️ ' + email;
 
   updatePaymentMode(); 
   showPage('reviewPage'); 
@@ -650,112 +679,60 @@ function goToReview() {
 
 function updatePaymentMode() {
   if(!currentOrder) return;
-  const payMethod = document.querySelector('input[name="payMethod"]:checked').value;
-  const grandTotal = currentOrder.total;
-  
-  if(payMethod === '30') {
-    const deposit = Math.ceil(grandTotal * 0.3);
-    const remain = grandTotal - deposit;
-    currentOrder.paymentType = "มัดจำ 30%";
-    currentOrder.paidAmount = deposit;
-    currentOrder.remainingAmount = remain;
-    
-    document.getElementById('depositWarning').style.display = 'block';
-    document.getElementById('label-pay30').classList.add('active');
-    document.getElementById('label-pay100').classList.remove('active');
-    
-    document.getElementById('reviewTotalText').innerHTML = `
-      ยอดรวมทั้งหมด: ฿${grandTotal.toLocaleString()}<br>
-      <span style="color:var(--red); font-size:1.3rem;">ต้องชำระวันนี้ (30%): ฿${deposit.toLocaleString()}</span><br>
-      <span style="font-size:1rem; color:var(--mid);">ยอดคงเหลือ: ฿${remain.toLocaleString()}</span>
-    `;
-  } else {
-    currentOrder.paymentType = "เต็มจำนวน 100%";
-    currentOrder.paidAmount = grandTotal;
-    currentOrder.remainingAmount = 0;
-    
-    document.getElementById('depositWarning').style.display = 'none';
-    document.getElementById('label-pay100').classList.add('active');
-    document.getElementById('label-pay30').classList.remove('active');
-    
-    document.getElementById('reviewTotalText').innerHTML = `
-      <span style="color:var(--cookie);">ยอดชำระวันนี้ (100%): ฿${grandTotal.toLocaleString()}</span>
-    `;
-  }
+  currentOrder.paymentType = 'เต็มจำนวน 100%';
+  currentOrder.paidAmount = currentOrder.total;
+  currentOrder.remainingAmount = 0;
+  document.getElementById('reviewTotalText').textContent = 'ชำระเต็มจำนวน: ฿' + currentOrder.total.toLocaleString();
 }
 
-function confirmOrder() {
-  const btn = document.getElementById('btnConfirm');
-  const cancelBtn = document.getElementById('btnCancelReview');
-  btn.disabled = true;
-  if(cancelBtn) cancelBtn.disabled = true;
-  btn.textContent = "กำลังส่งออเดอร์...";
-  
-  document.getElementById('thankYouTotal').textContent = '฿' + currentOrder.paidAmount.toLocaleString();
-  document.getElementById('tyTitle').textContent = "Order Received!";
-  document.getElementById('tySubtitle').textContent = "ได้รับออเดอร์แล้ว ขอบคุณที่อุดหนุนอารินะนะคะ♥";
-
-  fetch(API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(currentOrder) })
-  .then(() => { 
-      btn.disabled = false; btn.textContent = "ยืนยันและสั่งซื้อ"; 
-      if(cancelBtn) cancelBtn.disabled = false;
-      showPage('thankPage'); 
-  })
-  .catch(() => { 
-      alert("บันทึกออฟไลน์เรียบร้อย"); 
-      btn.disabled = false; btn.textContent = "ยืนยันและสั่งซื้อ"; 
-      if(cancelBtn) cancelBtn.disabled = false;
-      showPage('thankPage'); 
-  });
-}
-
-function submitBalance() {
-  const name = document.getElementById('bname').value.trim();
-  const phone = document.getElementById('bphone').value.trim();
-  const email = document.getElementById('bemail').value.trim();
-  const amount = Number(document.getElementById('bamount').value) || 0;
-  const notes = document.getElementById('bnotes').value.trim();
-
-  if(!name || !phone || !email || amount <= 0) return alert('กรุณากรอกชื่อ, อีเมล, เบอร์โทร และยอดเงินที่โอนให้ครบถ้วนค่ะ');
-  
-  const btn = document.getElementById('btnSubmitBalance');
-  if(btn) {
-    btn.disabled = true;
-    btn.textContent = "กำลังส่งข้อมูล...";
-  }
-
-  const payload = { action: "payBalance", time: new Date().toLocaleString('th-TH'), name, phone, email, amount, notes };
-
-  document.getElementById('thankYouTotal').textContent = '฿' + amount.toLocaleString();
-  document.getElementById('tyTitle').textContent = "Payment Noted!";
-  document.getElementById('tySubtitle').textContent = "รับทราบยอดโอนคงเหลือแล้วค่ะ ขอบคุณนะคะ♥";
-
-  fetch(API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) })
-  .then(() => { 
-      if(btn) { btn.disabled = false; btn.textContent = "แจ้งโอนเงิน ✦"; }
-      showPage('thankPage'); 
-  })
-  .catch(() => { 
-      if(btn) { btn.disabled = false; btn.textContent = "แจ้งโอนเงิน ✦"; }
-      showPage('thankPage'); 
-  });
+async function confirmOrder() {
+  const btn=document.getElementById('btnConfirm');
+  if(btn.disabled || !currentOrder) return;
+  btn.disabled=true;
+  document.getElementById('btnCancelReview').disabled=true;
+  btn.textContent='กำลังตรวจสอบและส่งออเดอร์...';
+  try {
+    const response=await fetch(API_URL+'?action=getShopData');
+    if(!response.ok) throw Error('ตรวจสอบข้อมูลร้านไม่สำเร็จ');
+    const latest=await response.json();
+    SHOP_SETTINGS=latest.settings; MENU=latest.menu; MERCH_MENU=latest.merchMenu || []; DIGITAL_MENU=latest.digitalMenu || [];
+    if(!validateCart()) { renderMenu(); showPage('orderPage'); return; }
+    const oldTotal=currentOrder.total;
+    goToReview();
+    if(currentOrder.total !== oldTotal) { alert('ราคาสินค้าเปลี่ยนแปลง กรุณาตรวจสอบยอดใหม่ก่อนยืนยันค่ะ'); return; }
+    await postData(currentOrder);
+    document.getElementById('thankYouTotal').textContent='฿'+currentOrder.paidAmount.toLocaleString();
+    document.getElementById('tyTitle').textContent='Order Received!';
+    document.getElementById('tySubtitle').textContent='ได้รับออเดอร์แล้ว ขอบคุณที่อุดหนุนอารินะนะคะ♥';
+    cartCookie={}; cartMerch={}; cartDigital={}; currentOrder=null; orderRequestId=null;
+    showPage('thankPage');
+  } catch(error) { alert('ยังยืนยันออเดอร์ไม่ได้: '+error.message); }
+  finally { btn.disabled=false; btn.textContent='ยืนยันและสั่งซื้อ'; document.getElementById('btnCancelReview').disabled=false; }
 }
 
 function resetAndGoHome() {
-  cartCookie = {}; cartMerch = {};
-  ['fname','fphone','femail','faddress','fnotes','bname','bphone','bemail','bamount','bnotes'].forEach(id => {
+  cartCookie = {}; cartMerch = {}; cartDigital = {}; currentOrder = null; orderRequestId=null;
+  ['fname','fphone','femail','faddress','fnotes'].forEach(id => {
       const el = document.getElementById(id);
       if(el) el.value = '';
   });
-  document.querySelector('input[value="shipping"]').checked = true;
+  document.querySelector('input[value="standard"]').checked = true;
   toggleAddress();
   showPage('selectPage');
 }
 
-function loginAdmin() {
-  if (document.getElementById('adminPin').value === ADMIN_PIN) {
-    document.getElementById('adminPin').value = ''; showPage('ownerPage'); loadAdminData();
-  } else { alert("รหัสผ่านไม่ถูกต้อง"); }
+async function loginAdmin() {
+  try {
+    const result = await postData({action:'loginAdmin', pin:document.getElementById('adminPin').value});
+    adminToken=result.token; adminLoggedIn=true;
+    document.getElementById('adminPin').value='';
+    showPage('ownerPage'); loadAdminData();
+  } catch(error) { alert(error.message); }
+}
+function logoutAdmin() {
+  adminLoggedIn=false; adminToken=''; ORDERS=[]; MERCH_ORDERS=[]; DIGITAL_ORDERS=[];
+  document.getElementById('adminOrdersList').innerHTML='';
+  showPage('selectPage');
 }
 
 function switchAdminTab(tabId, btnEl) {
@@ -767,18 +744,19 @@ function switchAdminTab(tabId, btnEl) {
 
 function loadAdminData() {
   document.getElementById('adminOrdersList').innerHTML = "กำลังโหลดข้อมูล...";
-  fetch(`${API_URL}?action=getAdminData`)
-    .then(res => res.json())
+  postData({action:'getAdminData'})
     .then(data => {
+      adminRevision = data.revision;
       ORDERS = data.orders || [];
       MERCH_ORDERS = data.merchOrders || [];
-      BALANCE_PAYMENTS = data.balancePayments || [];
+      DIGITAL_ORDERS = data.digitalOrders || [];
       SHOP_SETTINGS = data.settings;
       MENU = data.menu || [];
       MERCH_MENU = data.merchMenu || [];
+      DIGITAL_MENU = data.digitalMenu || [];
       
-      const totalCount = ORDERS.length + MERCH_ORDERS.length;
-      const totalRev = ORDERS.reduce((sum, o) => sum + Number(o.total), 0) + MERCH_ORDERS.reduce((sum, o) => sum + Number(o.total), 0);
+      const totalCount = ORDERS.length + MERCH_ORDERS.length + DIGITAL_ORDERS.length;
+      const totalRev = ORDERS.reduce((sum, o) => sum + Number(o.total), 0) + MERCH_ORDERS.reduce((sum, o) => sum + Number(o.total), 0) + DIGITAL_ORDERS.reduce((sum, o) => sum + Number(o.total), 0);
       
       document.getElementById('statCount').textContent = totalCount;
       document.getElementById('statRev').textContent = `฿${totalRev.toLocaleString()}`;
@@ -789,7 +767,6 @@ function loadAdminData() {
       document.getElementById('setIsCookieOpen').value = SHOP_SETTINGS.isCookieOpen !== false ? "true" : "false";
       document.getElementById('setShopName').value = SHOP_SETTINGS.shopName;
       document.getElementById('setShopDesc').value = SHOP_SETTINGS.shopDesc;
-      document.getElementById('setShippingFee').value = SHOP_SETTINGS.shippingFee || 0;
       document.getElementById('setThemeColor').value = SHOP_SETTINGS.themeColor || "#c8873b";
       
       const savedBg = SHOP_SETTINGS.bgImage || "";
@@ -798,62 +775,36 @@ function loadAdminData() {
 
       renderMenuEditor('cookie');
       renderMenuEditor('merch');
-    });
+      renderMenuEditor('digital');
+    }).catch(error => { document.getElementById('adminOrdersList').textContent = error.message; });
 }
 
 function renderAdminOrders(type) {
-  document.getElementById('btnViewCookie').classList.remove('active');
-  document.getElementById('btnViewMerch').classList.remove('active');
-  document.getElementById('btnViewBalance').classList.remove('active');
+  ['btnViewCookie','btnViewMerch','btnViewDigital'].forEach(id => document.getElementById(id).classList.remove('active'));
   
   const list = document.getElementById('adminOrdersList');
-  document.getElementById(type === 'cookie' ? 'btnViewCookie' : (type === 'merch' ? 'btnViewMerch' : 'btnViewBalance')).classList.add('active');
+  const btnId = type === 'cookie' ? 'btnViewCookie' : type === 'merch' ? 'btnViewMerch' : 'btnViewDigital';
+  document.getElementById(btnId).classList.add('active');
 
-  if(type === 'balance') {
-    if(BALANCE_PAYMENTS.length === 0) { list.innerHTML = `<p style="text-align:center; color:#888;">ยังไม่มีรายการชำระยอดคงเหลือ</p>`; return; }
-    list.innerHTML = BALANCE_PAYMENTS.map(o => `
-      <div class="order-card" style="border-color:var(--green);">
-        <div class="time">${o.time}</div>
-        <div style="font-size:1.2rem; font-weight:bold;">${o.name}</div>
-        <div style="font-size:0.95rem; color:var(--mid); margin-bottom:12px;">📞 ${o.phone} | ✉️ ${o.email || '-'}</div>
-        <div style="font-size:1.2rem; color:var(--green); font-weight:bold;">ยอดโอนเพิ่ม: ฿${Number(o.amount).toLocaleString()}</div>
-        ${o.notes ? `<div style="font-size:0.9rem; margin-top:5px;">📝 ${o.notes}</div>` : ''}
-      </div>
-    `).join('');
-    return;
-  }
-
-  const targetOrders = type === 'cookie' ? ORDERS : MERCH_ORDERS;
+  const targetOrders = type === 'cookie' ? ORDERS : type === 'merch' ? MERCH_ORDERS : DIGITAL_ORDERS;
   if(targetOrders.length === 0) {
     list.innerHTML = `<p style="text-align:center; color:#888;">ยังไม่มีออเดอร์ในหมวดนี้</p>`;
   } else {
     list.innerHTML = targetOrders.map(o => {
-      let displayAddress = o.address;
-      if(o.address.includes('[รับที่งาน Vworld]')) displayAddress = `<span style="background:var(--warm); color:var(--cookie); font-weight:bold; padding:4px 8px; border-radius:6px;">🎪 ${o.address}</span>`;
-      else displayAddress = o.address.replace(/\n/g,'<br>');
+      let displayAddress = o.address ? escapeHtml(o.address).replace(/\n/g,'<br>') : (type === 'digital' ? '✉️ จัดส่งทางอีเมล' : '');
 
-      let paymentStatus = "";
-      if(o.paymentType === "มัดจำ 30%") {
-        paymentStatus = `<div style="background:#fbe4e9; color:var(--red); padding:8px; border-radius:8px; margin-top:10px; font-size:0.9rem;">
-          <b>${o.paymentType}</b><br>จ่ายแล้ว: ฿${Number(o.paidAmount).toLocaleString()} | ค้างชำระ: ฿${Number(o.remainingAmount).toLocaleString()}
-        </div>`;
-      } else {
-        paymentStatus = `<div style="color:var(--green); margin-top:10px; font-size:0.9rem;"><b>✔️ ${o.paymentType}</b></div>`;
-      }
-
-      let cardBadge = o.randomCards > 0 ? `<div style="font-size:0.95rem; color:var(--green); margin-top:5px; font-weight:bold; background:#e8f5e9; padding:5px 10px; border-radius:5px; display:inline-block;">🎟️ บัตรสุ่มขนม: ${o.randomCards} ใบ</div>` : '';
+      const paymentStatus = '<div style="margin-top:10px;">' + escapeHtml(o.paymentType) + (Number(o.remainingAmount) > 0 ? ' | ยอดคงเหลือเดิม: ฿' + Number(o.remainingAmount).toLocaleString() : '') + '</div>';
 
       return `
       <div class="order-card">
-        <div class="time">${o.time}</div>
-        <div class="name">${o.name}</div>
-        <div class="phone" style="font-size:0.9rem; color:var(--mid); margin-bottom:12px;">📞 ${o.phone} | ✉️ ${o.email || '-'}</div>
-        <div class="address" style="margin-bottom:12px;">${displayAddress}</div>
-        <div class="items">${o.items}</div>
+        <div class="time">${escapeHtml(o.time)}</div>
+        <div class="name">${escapeHtml(o.name)}</div>
+        <div class="phone" style="font-size:0.9rem; color:var(--mid); margin-bottom:12px;">📞 ${escapeHtml(o.phone)} | ✉️ ${escapeHtml(o.email || '-')}</div>
+        ${displayAddress ? `<div class="address" style="margin-bottom:12px;">${displayAddress}</div>` : ''}
+        <div class="items">${escapeHtml(o.items)}</div>
         <div style="font-size:1.1rem; font-weight:bold; margin-top:10px;">Grand Total: ฿${Number(o.total).toLocaleString()}</div>
         ${paymentStatus}
-        ${cardBadge}
-        ${o.notes ? `<div style="font-size:0.9rem; color:#888; margin-top:5px;">📝 ${o.notes}</div>` : ''}
+        ${o.notes ? `<div style="font-size:0.9rem; color:#888; margin-top:5px;">📝 ${escapeHtml(o.notes)}</div>` : ''}
       </div>
     `}).join('');
   }
@@ -897,8 +848,8 @@ function clearBgImage() {
 }
 
 function renderMenuEditor(type) {
-  const container = document.getElementById(type === 'cookie' ? 'menuEditorList_cookie' : 'menuEditorList_merch');
-  const targetMenu = type === 'cookie' ? MENU : MERCH_MENU;
+  const container = document.getElementById('menuEditorList_' + type);
+  const targetMenu = type === 'cookie' ? MENU : type === 'merch' ? MERCH_MENU : DIGITAL_MENU;
 
   container.innerHTML = targetMenu.map((m, index) => {
     const imgSrc = m.image ? m.image : 'data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=';
@@ -906,17 +857,18 @@ function renderMenuEditor(type) {
     <div class="edit-menu-row">
       <div class="img-upload-box">
         <img src="${imgSrc}" class="img-preview" id="preview-${type}-${index}">
-        <input type="text" placeholder="วางลิงก์รูปลงที่นี่" class="m-image" id="url-${type}-${index}" value="${m.image || ''}" style="font-size:0.8rem; margin-bottom:5px;" oninput="document.getElementById('preview-${type}-${index}').src=this.value">
+        <input type="text" placeholder="วางลิงก์รูปลงที่นี่" class="m-image" id="url-${type}-${index}" value="${escapeHtml(m.image || '')}" style="font-size:0.8rem; margin-bottom:5px;" oninput="document.getElementById('preview-${type}-${index}').src=this.value">
         <input type="file" style="width:100%; font-size:0.8rem;" accept="image/*" onchange="compressAndPreview(event, ${index}, '${type}')">
       </div>
       <div style="display:flex; flex-direction:column; gap:8px;">
-        <input type="text" placeholder="ชื่อรายการ" value="${m.name}" class="m-name" style="padding:8px;">
-        <input type="text" placeholder="คำอธิบาย..." value="${m.desc}" class="m-desc" style="padding:8px;">
-        <input type="text" placeholder="ขนาดและราคา (เช่น S:100, M:150)" value="${m.sizes || ''}" class="m-sizes" style="padding:8px; border:1.5px dashed var(--cookie); border-radius:8px;">
-        <input type="hidden" value="${m.id}" class="m-id">
+        <input type="text" placeholder="ชื่อรายการ" value="${escapeHtml(m.name)}" class="m-name" style="padding:8px;">
+        <input type="text" placeholder="คำอธิบาย..." value="${escapeHtml(m.desc)}" class="m-desc" style="padding:8px;">
+        <input type="text" placeholder="ขนาดและราคา (เช่น S:100, M:150)" value="${escapeHtml(m.sizes || '')}" class="m-sizes" style="padding:8px; border:1.5px dashed var(--cookie); border-radius:8px;">
+        <input type="hidden" value="${escapeHtml(m.id)}" class="m-id">
       </div>
       <div style="display:flex; flex-direction:column; gap:8px;">
-        <input type="number" placeholder="ราคาปกติ (ถ้ามีขนาดให้ใส่ 0 ได้เลย)" value="${m.price}" class="m-price" style="width:100%; padding:8px;">
+        <input type="number" placeholder="ราคาปกติ (ถ้ามีขนาดให้ใส่ 0 ได้เลย)" value="${escapeHtml(m.price)}" class="m-price" style="width:100%; padding:8px;">
+        ${type !== 'cookie' ? '<label>รูปแบบการขาย<select class="m-sale-type" onchange="toggleStockField(this)"><option value="stock" ' + (!isPreorder(m) ? 'selected' : '') + '>มีสต็อก</option><option value="preorder" ' + (isPreorder(m) ? 'selected' : '') + '>พรีออเดอร์ (ไม่จำกัดจำนวน)</option></select></label><label class="stock-field" ' + (isPreorder(m) ? 'hidden' : '') + '>เหลือในคลัง (รวมทุกขนาด)<input type="number" min="0" step="1" class="m-stock" ' + (isPreorder(m) ? 'disabled' : 'required') + ' value="' + stockOf(m) + '"></label>' : ''}
         <button class="del-btn" onclick="removeMenuItem(${index}, '${type}')">ลบรายการนี้</button>
       </div>
     </div>
@@ -947,31 +899,51 @@ function compressAndPreview(event, index, type) {
   reader.readAsDataURL(file);
 }
 
+function toggleStockField(select) {
+  const row = select.closest('.edit-menu-row');
+  const preorder = select.value === 'preorder';
+  row.querySelector('.stock-field').hidden = preorder;
+  row.querySelector('.m-stock').disabled = preorder;
+  row.querySelector('.m-stock').required = !preorder;
+}
+function captureMenuEdits(type) {
+  const rows=[...document.querySelectorAll('#menuEditorList_'+type+' .edit-menu-row')];
+  const values=rows.map(row=>({id:row.querySelector('.m-id').value,image:row.querySelector('.m-image').value,name:row.querySelector('.m-name').value,desc:row.querySelector('.m-desc').value,price:Number(row.querySelector('.m-price').value),sizes:row.querySelector('.m-sizes').value,...(type!=='cookie'?{saleType:row.querySelector('.m-sale-type').value,stock:row.querySelector('.m-sale-type').value === 'preorder' ? null : row.querySelector('.m-stock').value}:{})}));
+  if(type==='cookie') MENU=values; else if(type==='merch') MERCH_MENU=values; else DIGITAL_MENU=values;
+}
 function addMenuItem(type) {
+  captureMenuEdits(type);
   if(type === 'cookie') MENU.push({ id: 'c' + Date.now(), image: '', name: '', desc: '', price: 0, sizes: '' });
-  else MERCH_MENU.push({ id: 'p' + Date.now(), image: '', name: '', desc: '', price: 0, sizes: '' });
+  else if(type === 'merch') MERCH_MENU.push({ id: 'p' + Date.now(), image: '', name: '', desc: '', price: 0, sizes: '', stock: 0, saleType: 'stock' });
+  else DIGITAL_MENU.push({ id: 'd' + Date.now(), image: '', name: '', desc: '', price: 0, sizes: '', stock: 0, saleType: 'stock' });
   renderMenuEditor(type);
 }
 
 function removeMenuItem(index, type) {
   if(confirm("แน่ใจหรือไม่ที่จะลบรายการนี้?")) {
+    captureMenuEdits(type);
     if(type === 'cookie') MENU.splice(index, 1);
-    else MERCH_MENU.splice(index, 1);
+    else if(type === 'merch') MERCH_MENU.splice(index, 1);
+    else DIGITAL_MENU.splice(index, 1);
     renderMenuEditor(type);
   }
 }
 
 function saveAdminSettings() {
+  if(!adminLoggedIn) return;
+  const stocks = [...document.querySelectorAll('.m-stock:not(:disabled)')];
+  if(stocks.some(input => input.value === '' || !Number.isSafeInteger(Number(input.value)) || Number(input.value) < 0)) return alert('กรุณาใส่สต็อกเป็นจำนวนเต็มตั้งแต่ 0 ขึ้นไปค่ะ');
   const btn = document.getElementById('btnSaveAdmin');
   btn.disabled = true;
   btn.textContent = "กำลังบันทึก...";
 
   const newSettings = {
+    ...SHOP_SETTINGS,
+    shippingFee: 50, shippingFeeEms: 90,
     isOpen: document.getElementById('setIsOpen').value === "true",
     isCookieOpen: document.getElementById('setIsCookieOpen').value === "true",
     shopName: document.getElementById('setShopName').value,
     shopDesc: document.getElementById('setShopDesc').value,
-    shippingFee: Number(document.getElementById('setShippingFee').value) || 0,
     themeColor: document.getElementById('setThemeColor').value,
     bgImage: document.getElementById('setBgImage').value
   };
@@ -985,29 +957,33 @@ function saveAdminSettings() {
         name: row.querySelector('.m-name').value,
         price: Number(row.querySelector('.m-price').value),
         desc: row.querySelector('.m-desc').value,
-        sizes: row.querySelector('.m-sizes').value
+        sizes: row.querySelector('.m-sizes').value,
+        ...(row.querySelector('.m-stock') ? { saleType: row.querySelector('.m-sale-type').value, stock: row.querySelector('.m-sale-type').value === 'preorder' ? null : Number(row.querySelector('.m-stock').value) } : {})
       });
     });
     return arr;
   };
 
   const payload = { 
-    action: "saveAdminSettings", settings: newSettings, 
-    menu: getMenuData('menuEditorList_cookie'), merchMenu: getMenuData('menuEditorList_merch')
+    action: "saveAdminSettings", revision: adminRevision, settings: newSettings, 
+    menu: getMenuData('menuEditorList_cookie'), merchMenu: getMenuData('menuEditorList_merch'), digitalMenu: getMenuData('menuEditorList_digital')
   };
 
-  fetch(API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) })
-  .then(() => {
+  postData(payload)
+  .then(result => {
+    adminRevision=result.revision;
     btn.disabled = false; btn.textContent = "Save All Settings & Menu"; alert("บันทึกการตั้งค่าเรียบร้อยแล้วค่ะ!");
-    SHOP_SETTINGS = newSettings; MENU = payload.menu; MERCH_MENU = payload.merchMenu;
+    SHOP_SETTINGS = newSettings; MENU = payload.menu; MERCH_MENU = payload.merchMenu; DIGITAL_MENU = payload.digitalMenu;
     applyShopSettings();
     if(document.getElementById('orderPage').classList.contains('active')){ renderMenu(); }
-  }).catch(() => {
-    alert("Error saving settings."); btn.disabled = false; btn.textContent = "Save All Settings & Menu";
+  }).catch(error => {
+    alert(error.message); btn.disabled = false; btn.textContent = "Save All Settings & Menu";
   });
 }
 
 function showPage(id) {
+  if(id === 'ownerPage' && !adminLoggedIn) id = 'adminLoginPage';
+  if(id === 'selectPage' && location.hash === '#admin') history.replaceState(null,'',location.pathname+location.search);
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
   document.getElementById(id).classList.add('active');
   window.scrollTo(0,0);
