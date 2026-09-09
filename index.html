@@ -91,7 +91,7 @@ footer { text-align:center; padding:20px; font-size:0.9rem; margin-top:auto; bac
 footer a { color:var(--dark); text-decoration:none; cursor:pointer; font-weight:bold; }
 @keyframes fadeUp { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
 
-.sub-nav { display:flex; gap:10px; margin-bottom:15px; justify-content:center;}
+.sub-nav { flex-wrap:wrap; display:flex; gap:10px; margin-bottom:15px; justify-content:center;}
 .sub-nav-btn { padding:8px 15px; border-radius:20px; border:1.5px solid var(--cookie); background:none; color:var(--cookie); cursor:pointer; font-family:'Itim'; }
 .sub-nav-btn.active { background:var(--cookie); color:#fff; }
 
@@ -182,6 +182,10 @@ footer a { color:var(--dark); text-decoration:none; cursor:pointer; font-weight:
       <div class="mode-title">สั่งสินค้า / เซ็ตสินค้า</div>
       <div style="font-size:0.9rem; color:var(--mid); margin-top:5px;">สินค้ามีสต็อกและพรีออเดอร์</div>
     </div>
+    <div class="mode-card" id="btnModeCharity" onclick="selectMode('charity')">
+      <div class="mode-icon">💝</div><div class="mode-title">Charity Set</div>
+      <div style="font-size:0.9rem; color:var(--mid); margin-top:5px;">สินค้ามีสต็อกและพรีออเดอร์</div>
+    </div>
     <div class="mode-card" id="btnModeDigital" onclick="selectMode('digital')">
       <div class="mode-icon">💻</div>
       <div class="mode-title">Digital Product</div>
@@ -195,7 +199,7 @@ footer a { color:var(--dark); text-decoration:none; cursor:pointer; font-weight:
   <div class="header">
     <h1 id="modeTitle">เลือกสินค้า</h1>
     <p>STEP 1: เลือกรายการที่ต้องการ 🛒</p>
-    <p style="margin-top:12px;color:var(--green);">🎁 ยอดสินค้าครบ 1,000 บาท รับ Mini Memory Book และ Situation voice [Arina in the Kitchen] อย่างละ 1 ชิ้น ทุกหมวด<br>🚚 ยอดสินค้าเกิน 2,500 บาท ส่งฟรีทั้งธรรมดาและ EMS<br><small>คำนวณต่อออเดอร์ ไม่รวมค่าจัดส่ง</small></p>
+    <p style="margin-top:12px;color:var(--green);">🎁 ยอดสินค้าครบ 1,000 บาท รับ Mini Memory Book และ Situation voice [Arina in the Kitchen] อย่างละ 1 ชิ้น ทุกหมวด<br><small>คำนวณต่อออเดอร์ ไม่รวมค่าจัดส่ง</small></p>
   </div>
   <div class="items-list" id="menuList"></div>
   <button class="btn btn-primary" onclick="goToShipping()">ถัดไป (กรอกข้อมูลจัดส่ง) ✦</button>
@@ -212,10 +216,10 @@ footer a { color:var(--dark); text-decoration:none; cursor:pointer; font-weight:
       <label>วิธีการรับสินค้า *</label>
       <div class="radio-group">
         <label class="radio-label active" id="label-standard">
-          <input type="radio" name="delivMethod" value="standard" checked onchange="toggleAddress()"> 🚚 ส่งแบบธรรมดา — 50 บาท (ยอดสินค้าเกิน 2,500 บาท ฟรี)
+          <input type="radio" name="delivMethod" value="standard" checked onchange="toggleAddress()"> 🚚 ส่งแบบธรรมดา — 50 บาท
         </label>
         <label class="radio-label" id="label-ems">
-          <input type="radio" name="delivMethod" value="ems" onchange="toggleAddress()"> 📦 ส่งแบบ EMS — 90 บาท (ยอดสินค้าเกิน 2,500 บาท ฟรี)
+          <input type="radio" name="delivMethod" value="ems" onchange="toggleAddress()"> 📦 ส่งแบบ EMS — 90 บาท
         </label>
       </div>
     </div>
@@ -311,6 +315,7 @@ footer a { color:var(--dark); text-decoration:none; cursor:pointer; font-weight:
     <div class="sub-nav">
       <button class="sub-nav-btn active" id="btnViewCookie" onclick="renderAdminOrders('cookie')">🍪 ออเดอร์ขนม</button>
       <button class="sub-nav-btn" id="btnViewMerch" onclick="renderAdminOrders('merch')">✨ ออเดอร์สินค้า</button>
+      <button class="sub-nav-btn" id="btnViewCharity" onclick="renderAdminOrders('charity')">💝 ออเดอร์ Charity Set</button>
       <button class="sub-nav-btn" id="btnViewDigital" onclick="renderAdminOrders('digital')">💻 ออเดอร์ Digital</button>
     </div>
     <button class="btn btn-secondary" style="margin-bottom:15px;" onclick="loadAdminData()">Refresh Orders ↻</button>
@@ -329,7 +334,7 @@ footer a { color:var(--dark); text-decoration:none; cursor:pointer; font-weight:
       </div>
       <div class="field"><label>ชื่อร้าน</label><input type="text" id="setShopName"></div>
       <div class="field"><label>ข้อความต้อนรับ</label><textarea id="setShopDesc"></textarea></div>
-      <div class="field"><label>ค่าจัดส่ง</label><p>ธรรมดา 50 บาท / EMS 90 บาท — ยอดสินค้าเกิน 2,500 บาท ส่งฟรี</p></div>
+      <div class="field"><label>ค่าจัดส่ง</label><p>ธรรมดา 50 บาท / EMS 90 บาท</p></div>
       <p>ขนมเปิดรับวันที่ 9 ก.ย. – 10 ต.ค. 2026 ตามเวลาไทย สินค้าเลือกได้ทั้งมีสต็อกและพรีออเดอร์ไม่จำกัดจำนวน (สต็อกนับรวมทุกขนาดของรายการเดียวกัน)</p>
       <div class="field"><label>Theme Color (คลิกเพื่อเลือกสี)</label><input type="color" id="setThemeColor" style="height:50px; cursor:pointer; padding: 5px;"></div>
       <div class="field">
@@ -353,6 +358,10 @@ footer a { color:var(--dark); text-decoration:none; cursor:pointer; font-weight:
       <div class="section-label" style="display:flex; justify-content:space-between; align-items:center;">💻 Digital Product <button class="btn btn-secondary btn-small" style="width:auto; margin:0;" onclick="addMenuItem('digital')">+ เพิ่มสินค้า Digital</button></div>
       <div id="menuEditorList_digital"></div>
     </div>
+    <div class="form-section">
+      <div class="section-label" style="display:flex;justify-content:space-between;align-items:center;">💝 Charity Set <button class="btn btn-secondary btn-small" style="width:auto;margin:0;" onclick="addMenuItem('charity')">+ เพิ่ม Charity Set</button></div>
+      <div id="menuEditorList_charity"></div>
+    </div>
     <button class="btn btn-primary" id="btnSaveAdmin" onclick="saveAdminSettings()">Save All Settings & Menu</button>
   </div>
 </div>
@@ -368,13 +377,16 @@ let SHOP_SETTINGS = {};
 let MENU = [];      
 let MERCH_MENU = []; 
 let DIGITAL_MENU = [];
+let CHARITY_MENU = [];
 let ORDERS = [];    
 let MERCH_ORDERS = []; 
 let DIGITAL_ORDERS = [];
+let CHARITY_ORDERS = [];
 
 let cartCookie = {};
 let cartMerch = {};
 let cartDigital = {};
+let cartCharity = {};
 let currentMode = "cookie"; 
 let currentOrder = null;
 let adminLoggedIn = false;
@@ -390,9 +402,9 @@ function canOrder(mode) { return SHOP_SETTINGS.isOpen !== false && (mode !== 'co
 function isPreorder(item) { return item?.saleType === 'preorder'; }
 function stockOf(item) { const n=Number(item?.stock); return item?.stock !== '' && item?.stock != null && Number.isSafeInteger(n) && n >= 0 ? n : 0; }
 function cartCount(cart,id) { return Object.entries(cart).reduce((sum,[key,qty]) => sum + (key.split('|')[0] === String(id) ? qty : 0), 0); }
-function modeCart(mode) { return mode === 'cookie' ? cartCookie : mode === 'merch' ? cartMerch : cartDigital; }
-function modeMenu(mode) { return mode === 'cookie' ? MENU : mode === 'merch' ? MERCH_MENU : DIGITAL_MENU; }
-function modeHasStock(mode) { return mode === 'merch' || mode === 'digital'; }
+function modeCart(mode) { return mode === 'cookie' ? cartCookie : mode === 'merch' ? cartMerch : mode === 'charity' ? cartCharity : cartDigital; }
+function modeMenu(mode) { return mode === 'cookie' ? MENU : mode === 'merch' ? MERCH_MENU : mode === 'charity' ? CHARITY_MENU : DIGITAL_MENU; }
+function modeHasStock(mode) { return mode === 'merch' || mode === 'digital' || mode === 'charity'; }
 function allowAdd(id,delta=1) {
   if(!canOrder(currentMode)) { alert('ขณะนี้ปิดรับออเดอร์หมวดนี้ค่ะ ขนมเปิด 9 ก.ย. – 10 ต.ค. 2026'); return false; }
   const item = modeMenu(currentMode).find(m => String(m.id)===String(id));
@@ -453,6 +465,7 @@ window.onload = () => {
       MENU = data.menu;
       MERCH_MENU = data.merchMenu || [];
       DIGITAL_MENU = data.digitalMenu || [];
+      CHARITY_MENU = data.charityMenu || [];
       applyShopSettings();
       document.getElementById('loadingScreen').style.display = 'none';
       if(location.hash === '#admin') routeAdmin(); else showPage('selectPage');
@@ -495,7 +508,7 @@ function applyShopSettings() {
 function selectMode(mode) {
   if(!canOrder(mode)) return alert('ขณะนี้ปิดรับออเดอร์หมวดนี้ค่ะ');
   currentMode = mode;
-  document.getElementById('modeTitle').innerHTML = mode === 'cookie' ? "สั่งขนม / คุกกี้ 🍪" : mode === 'merch' ? "สั่งสินค้า / เซ็ตสินค้า ✨" : "Digital Product 💻";
+  document.getElementById('modeTitle').innerHTML = mode === 'cookie' ? "สั่งขนม / คุกกี้ 🍪" : mode === 'merch' ? "สั่งสินค้า / เซ็ตสินค้า ✨" : mode === 'charity' ? "Charity Set 💝" : "Digital Product 💻";
   renderMenu();
   showPage('orderPage');
 }
@@ -503,7 +516,7 @@ function selectMode(mode) {
 function renderMenu() {
   const targetMenu = modeMenu(currentMode);
   const targetCart = modeCart(currentMode);
-  const modeIcon = currentMode === 'cookie' ? '🍪' : currentMode === 'merch' ? '✨' : '💻';
+  const modeIcon = currentMode === 'cookie' ? '🍪' : currentMode === 'merch' ? '✨' : currentMode === 'charity' ? '💝' : '💻';
 
   document.getElementById('menuList').innerHTML = targetMenu.map(m => {
     const sizes = parseSizes(m.sizes);
@@ -649,7 +662,7 @@ function goToReview() {
   
   const subtotal = items.reduce((s, i) => s+i.subtotal, 0);
   
-  const shipping = isDigital || subtotal > 2500 ? 0 : SHIPPING[delivMethod].fee;
+  const shipping = isDigital ? 0 : SHIPPING[delivMethod].fee;
   const gifts = subtotal >= 1000 ? [
     { name: "Mini Memory Book", qty: 1, price: 0, subtotal: 0 },
     { name: "Situation voice [Arina in the Kitchen]", qty: 1, price: 0, subtotal: 0 }
@@ -674,7 +687,7 @@ function goToReview() {
   document.getElementById('reviewGifts').hidden = gifts.length === 0;
   document.getElementById('reviewGifts').innerHTML = gifts.map(gift => '<div>🎁 ของแถม: ' + escapeHtml(gift.name) + ' ×1 (ฟรี)</div>').join('');
   document.getElementById('reviewSubtotal').textContent = `฿${subtotal}`;
-  document.getElementById('reviewShipping').textContent = isDigital ? 'ส่งทางอีเมล (ฟรี)' : (shipping === 0 ? "ฟรี (ยอดสินค้าเกิน 2,500 บาท)" : `฿${shipping}`);
+  document.getElementById('reviewShipping').textContent = isDigital ? 'ส่งทางอีเมล (ฟรี)' : `฿${shipping}`;
   
   document.getElementById('reviewAddress').innerHTML = isDigital
     ? '✉️ จัดส่งไฟล์/ลิงก์ให้ทางอีเมลหลังยืนยันออเดอร์'
@@ -703,7 +716,7 @@ async function confirmOrder() {
     const response=await fetch(API_URL+'?action=getShopData');
     if(!response.ok) throw Error('ตรวจสอบข้อมูลร้านไม่สำเร็จ');
     const latest=await response.json();
-    SHOP_SETTINGS=latest.settings; MENU=latest.menu; MERCH_MENU=latest.merchMenu || []; DIGITAL_MENU=latest.digitalMenu || [];
+    SHOP_SETTINGS=latest.settings; MENU=latest.menu; MERCH_MENU=latest.merchMenu || []; DIGITAL_MENU=latest.digitalMenu || []; CHARITY_MENU=latest.charityMenu || [];
     if(!validateCart()) { renderMenu(); showPage('orderPage'); return; }
     const oldTotal=currentOrder.total;
     goToReview();
@@ -712,14 +725,14 @@ async function confirmOrder() {
     document.getElementById('thankYouTotal').textContent='฿'+currentOrder.paidAmount.toLocaleString();
     document.getElementById('tyTitle').textContent='Order Received!';
     document.getElementById('tySubtitle').textContent='ได้รับออเดอร์แล้ว ขอบคุณที่อุดหนุนอารินะนะคะ♥';
-    cartCookie={}; cartMerch={}; cartDigital={}; currentOrder=null; orderRequestId=null;
+    cartCookie={}; cartMerch={}; cartDigital={}; cartCharity={}; currentOrder=null; orderRequestId=null;
     showPage('thankPage');
   } catch(error) { alert('ยังยืนยันออเดอร์ไม่ได้: '+error.message); }
   finally { btn.disabled=false; btn.textContent='ยืนยันและสั่งซื้อ'; document.getElementById('btnCancelReview').disabled=false; }
 }
 
 function resetAndGoHome() {
-  cartCookie = {}; cartMerch = {}; cartDigital = {}; currentOrder = null; orderRequestId=null;
+  cartCookie = {}; cartMerch = {}; cartDigital = {}; cartCharity = {}; currentOrder = null; orderRequestId=null;
   ['fname','fphone','femail','faddress','fnotes'].forEach(id => {
       const el = document.getElementById(id);
       if(el) el.value = '';
@@ -738,7 +751,7 @@ async function loginAdmin() {
   } catch(error) { alert(error.message); }
 }
 function logoutAdmin() {
-  adminLoggedIn=false; adminToken=''; ORDERS=[]; MERCH_ORDERS=[]; DIGITAL_ORDERS=[];
+  adminLoggedIn=false; adminToken=''; ORDERS=[]; MERCH_ORDERS=[]; DIGITAL_ORDERS=[]; CHARITY_ORDERS=[];
   document.getElementById('adminOrdersList').innerHTML='';
   showPage('selectPage');
 }
@@ -758,13 +771,15 @@ function loadAdminData() {
       ORDERS = data.orders || [];
       MERCH_ORDERS = data.merchOrders || [];
       DIGITAL_ORDERS = data.digitalOrders || [];
+      CHARITY_ORDERS = data.charityOrders || [];
       SHOP_SETTINGS = data.settings;
       MENU = data.menu || [];
       MERCH_MENU = data.merchMenu || [];
       DIGITAL_MENU = data.digitalMenu || [];
+      CHARITY_MENU = data.charityMenu || [];
       
-      const totalCount = ORDERS.length + MERCH_ORDERS.length + DIGITAL_ORDERS.length;
-      const totalRev = ORDERS.reduce((sum, o) => sum + Number(o.total), 0) + MERCH_ORDERS.reduce((sum, o) => sum + Number(o.total), 0) + DIGITAL_ORDERS.reduce((sum, o) => sum + Number(o.total), 0);
+      const totalCount = ORDERS.length + MERCH_ORDERS.length + DIGITAL_ORDERS.length + CHARITY_ORDERS.length;
+      const totalRev = ORDERS.reduce((sum, o) => sum + Number(o.total), 0) + MERCH_ORDERS.reduce((sum, o) => sum + Number(o.total), 0) + DIGITAL_ORDERS.reduce((sum, o) => sum + Number(o.total), 0) + CHARITY_ORDERS.reduce((sum, o) => sum + Number(o.total), 0);
       
       document.getElementById('statCount').textContent = totalCount;
       document.getElementById('statRev').textContent = `฿${totalRev.toLocaleString()}`;
@@ -784,17 +799,18 @@ function loadAdminData() {
       renderMenuEditor('cookie');
       renderMenuEditor('merch');
       renderMenuEditor('digital');
+      renderMenuEditor('charity');
     }).catch(error => { document.getElementById('adminOrdersList').textContent = error.message; });
 }
 
 function renderAdminOrders(type) {
-  ['btnViewCookie','btnViewMerch','btnViewDigital'].forEach(id => document.getElementById(id).classList.remove('active'));
+  ['btnViewCookie','btnViewMerch','btnViewDigital','btnViewCharity'].forEach(id => document.getElementById(id).classList.remove('active'));
   
   const list = document.getElementById('adminOrdersList');
-  const btnId = type === 'cookie' ? 'btnViewCookie' : type === 'merch' ? 'btnViewMerch' : 'btnViewDigital';
+  const btnId = type === 'cookie' ? 'btnViewCookie' : type === 'merch' ? 'btnViewMerch' : type === 'charity' ? 'btnViewCharity' : 'btnViewDigital';
   document.getElementById(btnId).classList.add('active');
 
-  const targetOrders = type === 'cookie' ? ORDERS : type === 'merch' ? MERCH_ORDERS : DIGITAL_ORDERS;
+  const targetOrders = type === 'cookie' ? ORDERS : type === 'merch' ? MERCH_ORDERS : type === 'charity' ? CHARITY_ORDERS : DIGITAL_ORDERS;
   if(targetOrders.length === 0) {
     list.innerHTML = `<p style="text-align:center; color:#888;">ยังไม่มีออเดอร์ในหมวดนี้</p>`;
   } else {
@@ -857,7 +873,7 @@ function clearBgImage() {
 
 function renderMenuEditor(type) {
   const container = document.getElementById('menuEditorList_' + type);
-  const targetMenu = type === 'cookie' ? MENU : type === 'merch' ? MERCH_MENU : DIGITAL_MENU;
+  const targetMenu = type === 'cookie' ? MENU : type === 'merch' ? MERCH_MENU : type === 'charity' ? CHARITY_MENU : DIGITAL_MENU;
 
   container.innerHTML = targetMenu.map((m, index) => {
     const imgSrc = m.image ? m.image : 'data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=';
@@ -917,12 +933,13 @@ function toggleStockField(select) {
 function captureMenuEdits(type) {
   const rows=[...document.querySelectorAll('#menuEditorList_'+type+' .edit-menu-row')];
   const values=rows.map(row=>({id:row.querySelector('.m-id').value,image:row.querySelector('.m-image').value,name:row.querySelector('.m-name').value,desc:row.querySelector('.m-desc').value,price:Number(row.querySelector('.m-price').value),sizes:row.querySelector('.m-sizes').value,...(type!=='cookie'?{saleType:row.querySelector('.m-sale-type').value,stock:row.querySelector('.m-sale-type').value === 'preorder' ? null : row.querySelector('.m-stock').value}:{})}));
-  if(type==='cookie') MENU=values; else if(type==='merch') MERCH_MENU=values; else DIGITAL_MENU=values;
+  if(type==='cookie') MENU=values; else if(type==='merch') MERCH_MENU=values; else if(type==='charity') CHARITY_MENU=values; else DIGITAL_MENU=values;
 }
 function addMenuItem(type) {
   captureMenuEdits(type);
   if(type === 'cookie') MENU.push({ id: 'c' + Date.now(), image: '', name: '', desc: '', price: 0, sizes: '' });
   else if(type === 'merch') MERCH_MENU.push({ id: 'p' + Date.now(), image: '', name: '', desc: '', price: 0, sizes: '', stock: 0, saleType: 'stock' });
+  else if(type === 'charity') CHARITY_MENU.push({ id: 'h' + Date.now(), image: '', name: '', desc: '', price: 0, sizes: '', stock: 0, saleType: 'stock' });
   else DIGITAL_MENU.push({ id: 'd' + Date.now(), image: '', name: '', desc: '', price: 0, sizes: '', stock: 0, saleType: 'stock' });
   renderMenuEditor(type);
 }
@@ -932,6 +949,7 @@ function removeMenuItem(index, type) {
     captureMenuEdits(type);
     if(type === 'cookie') MENU.splice(index, 1);
     else if(type === 'merch') MERCH_MENU.splice(index, 1);
+    else if(type === 'charity') CHARITY_MENU.splice(index, 1);
     else DIGITAL_MENU.splice(index, 1);
     renderMenuEditor(type);
   }
@@ -974,14 +992,14 @@ function saveAdminSettings() {
 
   const payload = { 
     action: "saveAdminSettings", revision: adminRevision, settings: newSettings, 
-    menu: getMenuData('menuEditorList_cookie'), merchMenu: getMenuData('menuEditorList_merch'), digitalMenu: getMenuData('menuEditorList_digital')
+    menu: getMenuData('menuEditorList_cookie'), merchMenu: getMenuData('menuEditorList_merch'), digitalMenu: getMenuData('menuEditorList_digital'), charityMenu: getMenuData('menuEditorList_charity')
   };
 
   postData(payload)
   .then(result => {
     adminRevision=result.revision;
     btn.disabled = false; btn.textContent = "Save All Settings & Menu"; alert("บันทึกการตั้งค่าเรียบร้อยแล้วค่ะ!");
-    SHOP_SETTINGS = newSettings; MENU = payload.menu; MERCH_MENU = payload.merchMenu; DIGITAL_MENU = payload.digitalMenu;
+    SHOP_SETTINGS = newSettings; MENU = payload.menu; MERCH_MENU = payload.merchMenu; DIGITAL_MENU = payload.digitalMenu; CHARITY_MENU = payload.charityMenu;
     applyShopSettings();
     if(document.getElementById('orderPage').classList.contains('active')){ renderMenu(); }
   }).catch(error => {
