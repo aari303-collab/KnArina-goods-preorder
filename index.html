@@ -195,6 +195,7 @@ footer a { color:var(--dark); text-decoration:none; cursor:pointer; font-weight:
   <div class="header">
     <h1 id="modeTitle">เลือกสินค้า</h1>
     <p>STEP 1: เลือกรายการที่ต้องการ 🛒</p>
+    <p style="margin-top:12px;color:var(--green);">🎁 ยอดสินค้าครบ 1,000 บาท รับ Mini Memory Book และ Situation voice [Arina in the Kitchen] อย่างละ 1 ชิ้น ทุกหมวด<br>🚚 ยอดสินค้าเกิน 2,500 บาท ส่งฟรีทั้งธรรมดาและ EMS<br><small>คำนวณต่อออเดอร์ ไม่รวมค่าจัดส่ง</small></p>
   </div>
   <div class="items-list" id="menuList"></div>
   <button class="btn btn-primary" onclick="goToShipping()">ถัดไป (กรอกข้อมูลจัดส่ง) ✦</button>
@@ -211,10 +212,10 @@ footer a { color:var(--dark); text-decoration:none; cursor:pointer; font-weight:
       <label>วิธีการรับสินค้า *</label>
       <div class="radio-group">
         <label class="radio-label active" id="label-standard">
-          <input type="radio" name="delivMethod" value="standard" checked onchange="toggleAddress()"> 🚚 ส่งแบบธรรมดา — 50 บาท
+          <input type="radio" name="delivMethod" value="standard" checked onchange="toggleAddress()"> 🚚 ส่งแบบธรรมดา — 50 บาท (ยอดสินค้าเกิน 2,500 บาท ฟรี)
         </label>
         <label class="radio-label" id="label-ems">
-          <input type="radio" name="delivMethod" value="ems" onchange="toggleAddress()"> 📦 ส่งแบบ EMS — 90 บาท
+          <input type="radio" name="delivMethod" value="ems" onchange="toggleAddress()"> 📦 ส่งแบบ EMS — 90 บาท (ยอดสินค้าเกิน 2,500 บาท ฟรี)
         </label>
       </div>
     </div>
@@ -235,6 +236,7 @@ footer a { color:var(--dark); text-decoration:none; cursor:pointer; font-weight:
   <div class="r-box">
     <div class="section-label">สรุปรายการสินค้า</div>
     <div id="reviewItems" style="margin-bottom:10px;"></div>
+    <div id="reviewGifts" style="color:var(--green);margin-bottom:16px;" hidden></div>
     <div class="r-shipping"><span>ค่าสินค้า (Subtotal)</span><span id="reviewSubtotal">฿0</span></div>
     <div class="r-shipping" style="border:none;"><span>ค่าจัดส่ง (Shipping)</span><span id="reviewShipping">฿0</span></div>
   </div>
@@ -327,7 +329,7 @@ footer a { color:var(--dark); text-decoration:none; cursor:pointer; font-weight:
       </div>
       <div class="field"><label>ชื่อร้าน</label><input type="text" id="setShopName"></div>
       <div class="field"><label>ข้อความต้อนรับ</label><textarea id="setShopDesc"></textarea></div>
-      <div class="field"><label>ค่าจัดส่ง</label><p>ธรรมดา 50 บาท / EMS 90 บาท</p></div>
+      <div class="field"><label>ค่าจัดส่ง</label><p>ธรรมดา 50 บาท / EMS 90 บาท — ยอดสินค้าเกิน 2,500 บาท ส่งฟรี</p></div>
       <p>ขนมเปิดรับวันที่ 9 ก.ย. – 10 ต.ค. 2026 ตามเวลาไทย สินค้าเลือกได้ทั้งมีสต็อกและพรีออเดอร์ไม่จำกัดจำนวน (สต็อกนับรวมทุกขนาดของรายการเดียวกัน)</p>
       <div class="field"><label>Theme Color (คลิกเพื่อเลือกสี)</label><input type="color" id="setThemeColor" style="height:50px; cursor:pointer; padding: 5px;"></div>
       <div class="field">
@@ -359,7 +361,7 @@ footer a { color:var(--dark); text-decoration:none; cursor:pointer; font-weight:
 
 <script>
 // ════════════════════════════════════════════════════════════
-const API_URL = "https://script.google.com/macros/s/AKfycbw98ERQWnshRags5uKZohfWMOpPIY7rAv_686IS55KiVDZ7ceGMWARzyUHhPZXI6N80/exec"; 
+const API_URL = "https://script.google.com/macros/s/AKfycbwuDnms9rcXGIif9yoUMfs45FoVzXr2zG6-QPTPxarKFM2VPpkbXtOOCm7wHcPLfAh_/exec"; 
 // ════════════════════════════════════════════════════════════
 
 let SHOP_SETTINGS = {};
@@ -647,10 +649,14 @@ function goToReview() {
   
   const subtotal = items.reduce((s, i) => s+i.subtotal, 0);
   
-  const shipping = isDigital ? 0 : SHIPPING[delivMethod].fee;
+  const shipping = isDigital || subtotal > 2500 ? 0 : SHIPPING[delivMethod].fee;
+  const gifts = subtotal >= 1000 ? [
+    { name: "Mini Memory Book", qty: 1, price: 0, subtotal: 0 },
+    { name: "Situation voice [Arina in the Kitchen]", qty: 1, price: 0, subtotal: 0 }
+  ] : [];
   const grandTotal = subtotal + shipping;
 
-  const itemsForDb = [...items];
+  const itemsForDb = [...items, ...gifts];
   if(shipping > 0) itemsForDb.push({ name: "+ " + SHIPPING[delivMethod].label, qty: 1, subtotal: shipping });
 
   currentOrder = {
@@ -665,8 +671,10 @@ function goToReview() {
   document.getElementById('reviewItems').innerHTML = items.map(it => 
     `<div class="r-item"><span>${it.name} (x${it.qty})</span><span>฿${it.subtotal}</span></div>`
   ).join('');
+  document.getElementById('reviewGifts').hidden = gifts.length === 0;
+  document.getElementById('reviewGifts').innerHTML = gifts.map(gift => '<div>🎁 ของแถม: ' + escapeHtml(gift.name) + ' ×1 (ฟรี)</div>').join('');
   document.getElementById('reviewSubtotal').textContent = `฿${subtotal}`;
-  document.getElementById('reviewShipping').textContent = isDigital ? 'ส่งทางอีเมล (ฟรี)' : (shipping === 0 ? "ฟรี (Free)" : `฿${shipping}`);
+  document.getElementById('reviewShipping').textContent = isDigital ? 'ส่งทางอีเมล (ฟรี)' : (shipping === 0 ? "ฟรี (ยอดสินค้าเกิน 2,500 บาท)" : `฿${shipping}`);
   
   document.getElementById('reviewAddress').innerHTML = isDigital
     ? '✉️ จัดส่งไฟล์/ลิงก์ให้ทางอีเมลหลังยืนยันออเดอร์'
