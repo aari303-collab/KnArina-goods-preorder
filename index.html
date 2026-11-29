@@ -226,8 +226,8 @@ footer a { color:var(--dark); text-decoration:none; cursor:pointer; font-weight:
       </div>
     </div>
     <div class="field"><label>ชื่อ-นามสกุล *</label><input type="text" id="fname" placeholder="ชื่อของคุณลูกค้า"></div>
-    <div class="field"><label>อีเมล (Email) *</label><input type="email" id="femail" placeholder="example@email.com"></div>
-    <div class="field"><label>เบอร์โทรศัพท์*</label><input type="tel" id="fphone" inputmode="numeric" autocomplete="tel" maxlength="16" placeholder="เช่น 0812345678 (ขึ้นต้นด้วย 0)"></div>
+    <div class="field"><label>อีเมล (Email) *</label><input type="email" id="femail" maxlength="254" autocomplete="email" placeholder="example@email.com"></div>
+    <div class="field"><label>เบอร์โทรศัพท์*</label><input type="tel" id="fphone" inputmode="numeric" autocomplete="tel" maxlength="10" pattern="[0-9]{9,10}" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,10)" placeholder="กรอกตัวเลข 9–10 หลัก ขึ้นต้นด้วย 0"></div>
     <div class="field" id="addressFieldContainer">
       <label>ที่อยู่จัดส่ง *</label>
       <textarea id="faddress" placeholder="บ้านเลขที่ ถนน ตำบล อำเภอ จังหวัด รหัสไปรษณีย์"></textarea>
@@ -447,10 +447,12 @@ function validateCart() {
   return true;
 }
 function readPhone(id) {
-  const value = document.getElementById(id).value.replace(/[\s()-]/g,'');
+  const value = document.getElementById(id).value;
   if(!/^0\d{8,9}$/.test(value)) { alert('กรุณากรอกเบอร์โทร 9–10 หลัก โดยมีเลข 0 นำหน้าค่ะ'); return null; }
-  document.getElementById(id).value = value;
   return value;
+}
+function isValidEmail(value) {
+  return typeof value === 'string' && value.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value);
 }
 function routeAdmin() { if(location.hash === '#admin') showPage(adminLoggedIn ? 'ownerPage' : 'adminLoginPage'); }
 window.addEventListener('hashchange',routeAdmin);
@@ -655,13 +657,15 @@ function goToReview() {
   const name = document.getElementById('fname').value.trim();
   const phone = readPhone('fphone');
   if(!phone) return;
-  const email = document.getElementById('femail').value.trim();
+  const emailField = document.getElementById('femail');
+  const email = emailField.value.trim();
   const notes = document.getElementById('fnotes').value.trim();
   const isDigital = currentMode === 'digital';
   const delivMethod = isDigital ? null : document.querySelector('input[name="delivMethod"]:checked').value;
   let address = "";
 
   if (!name || !phone || !email) return alert('กรุณากรอกชื่อ, เบอร์โทร และ อีเมล ให้ครบถ้วนค่ะ');
+  if (!isValidEmail(email) || !emailField.checkValidity()) return alert('กรุณากรอกอีเมลให้ถูกต้อง เช่น name@example.com ค่ะ');
   if (!isDigital) {
     address = document.getElementById('faddress').value.trim();
     if (!address) return alert('กรุณากรอกที่อยู่จัดส่งค่ะ');
