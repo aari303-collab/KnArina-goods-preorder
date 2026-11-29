@@ -197,8 +197,26 @@ footer a { color:var(--dark); text-decoration:none; cursor:pointer; font-weight:
 .opt-img-row { display:grid; grid-template-columns:64px 1fr; gap:10px; align-items:center; }
 .opt-thumb { width:64px; height:64px; border-radius:10px; object-fit:cover; background:var(--warm); border:1px solid var(--light); cursor:pointer; }
 .store-opt-thumb { width:44px; height:44px; border-radius:8px; object-fit:cover; background:var(--warm); border:1px solid var(--light); flex-shrink:0; cursor:pointer; }
+
+/* --- Emoji Picker Modal --- */
+.emoji-trigger-btn { width:64px; height:48px; border-radius:10px; border:1.5px solid var(--light); background:var(--cream); cursor:pointer; display:flex; align-items:center; justify-content:center; gap:2px; font-size:1.55rem; font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif; transition:0.2s; padding:0; }
+.emoji-trigger-btn:hover { border-color:var(--cookie); background:#fffbf5; transform:scale(1.03); }
+.emoji-trigger-btn small { font-size:0.65rem; color:var(--mid); font-family:'Itim', cursive; }
+.emoji-modal-backdrop { position:fixed; inset:0; background:rgba(0,0,0,0.45); backdrop-filter:blur(2px); z-index:2100; display:none; align-items:center; justify-content:center; padding:16px; }
+.emoji-modal-backdrop.open { display:flex; }
+.emoji-modal { width:min(420px, 100%); max-height:82vh; background:#fff; border-radius:18px; box-shadow:0 16px 40px rgba(0,0,0,0.22); display:flex; flex-direction:column; overflow:hidden; border:1.5px solid var(--light); }
+.emoji-modal-head { padding:14px 16px; border-bottom:1px solid var(--light); display:flex; align-items:center; justify-content:space-between; gap:8px; background:var(--cream); }
+.emoji-tabs { display:flex; gap:4px; padding:8px 10px; border-bottom:1px solid var(--light); overflow-x:auto; background:#fff; }
+.emoji-tab { border:1px solid transparent; background:none; border-radius:8px; padding:6px 9px; font-size:1.15rem; cursor:pointer; font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif; flex-shrink:0; }
+.emoji-tab:hover { background:var(--cream); }
+.emoji-tab.active { background:var(--warm); border-color:var(--cookie); }
+.emoji-grid { padding:12px; display:grid; grid-template-columns:repeat(7, 1fr); gap:6px; overflow-y:auto; max-height:280px; }
+.emoji-cell { height:42px; border:1px solid transparent; background:#fff; border-radius:10px; font-size:1.45rem; cursor:pointer; display:flex; align-items:center; justify-content:center; font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif; transition:0.15s; }
+.emoji-cell:hover { background:var(--warm); border-color:var(--cookie); transform:scale(1.12); }
+.emoji-custom-row { padding:10px 12px; border-top:1px solid var(--light); background:var(--cream); display:flex; gap:8px; align-items:center; }
 @media (max-width:520px) {
   .prod-grid, .opt-grid { grid-template-columns:1fr; }
+  .emoji-grid { grid-template-columns:repeat(6, 1fr); }
 }
 .edit-menu-row > div { min-width:0; }
 @media (max-width:520px) {
@@ -230,6 +248,21 @@ footer a { color:var(--dark); text-decoration:none; cursor:pointer; font-weight:
     <button type="button" class="btn btn-primary" style="margin:0;" onclick="closeOptionDrawer()">เสร็จสิ้น ✓</button>
   </div>
 </aside>
+
+<div id="emojiPickerBackdrop" class="emoji-modal-backdrop" onclick="if(event.target===this) closeEmojiPicker()">
+  <div class="emoji-modal" role="dialog" aria-label="เลือกอิโมจิ">
+    <div class="emoji-modal-head">
+      <strong style="font-size:1.05rem;">เลือกอิโมจิสำหรับหมวดออเดอร์</strong>
+      <button type="button" class="drawer-close" style="width:32px;height:32px;font-size:1rem;" onclick="closeEmojiPicker()">✕</button>
+    </div>
+    <div class="emoji-tabs" id="emojiPickerTabs"></div>
+    <div class="emoji-grid" id="emojiPickerGrid"></div>
+    <div class="emoji-custom-row">
+      <input type="text" id="emojiCustomInput" maxlength="8" placeholder="หรือกด Win + . เพื่อเลือกอิโมจิทั้งหมดในเครื่อง" style="padding:8px 10px; font-size:0.95rem;" onkeydown="if(event.key==='Enter') applyCustomEmoji()">
+      <button type="button" class="btn btn-primary btn-small" style="width:auto; margin:0; padding:8px 14px;" onclick="applyCustomEmoji()">ใช้</button>
+    </div>
+  </div>
+</div>
 
 <div id="imageModal" class="image-modal" onclick="closeImageModal()">
   <span class="close-modal">&times;</span>
@@ -402,7 +435,7 @@ footer a { color:var(--dark); text-decoration:none; cursor:pointer; font-weight:
     
     <div class="form-section">
       <div class="section-label" style="display:flex; justify-content:space-between; align-items:center;">🗂️ หมวดออเดอร์ (แสดงเป็นปุ่มหน้าร้าน) <button class="btn btn-secondary btn-small" style="width:auto; margin:0;" onclick="addCategory()">+ เพิ่มหมวดออเดอร์</button></div>
-      <p style="color:var(--mid); margin-bottom:14px; font-size:.95rem;">เพิ่ม/แก้ไข/ลบหมวดได้เอง แล้วกด “Save All Settings &amp; Menu” หมวดจะขึ้นเป็นปุ่มให้ลูกค้าเลือกที่หน้าแรก · การลบหมวดจะซ่อนจากหน้าร้านเท่านั้น ข้อมูลออเดอร์เดิมใน Google Sheet ยังอยู่ครบ</p>
+      <p style="color:var(--mid); margin-bottom:14px; font-size:.95rem;">เพิ่ม/แก้ไข/ลบหมวดได้เอง แล้วกด “Save All Settings &amp; Menu” หมวดจะขึ้นเป็นปุ่มให้ลูกค้าเลือกที่หน้าแรก · เมื่อเพิ่มหมวดใหม่ระบบจะสร้างชีตสินค้าและชีตออเดอร์ใน Google Sheet ให้อัตโนมัติ และหากลบหมวด ชีตของหมวดนั้นใน Google Sheet จะถูกลบออกด้วย</p>
       <div id="categoryEditorList"></div>
     </div>
     <div id="menuEditors"></div>
@@ -1186,7 +1219,8 @@ function renderCategoryEditor() {
           : '<span style="color:var(--red);font-size:0.82rem;font-weight:bold;">🔴 หมดรอบวันขายแล้ว (ปิดรับอัตโนมัติ)</span>';
     return `
     <div class="cat-row" data-id="${c.id}">
-      <input type="text" class="cat-icon" maxlength="8" value="${escapeHtml(c.icon)}" placeholder="🛍️" title="ไอคอน (อีโมจิ)" style="text-align:center;font-size:1.3rem;padding:8px;">
+      <input type="hidden" class="cat-icon" value="${escapeHtml(c.icon || '🛍️')}">
+      <button type="button" class="emoji-trigger-btn" title="คลิกเพื่อเลือกอิโมจิ" onclick="openEmojiPicker('${c.id}')"><span class="cat-icon-display">${escapeHtml(c.icon || '🛍️')}</span><small>▾</small></button>
       <input type="text" class="cat-name" maxlength="80" value="${escapeHtml(c.name)}" placeholder="ชื่อหมวด เช่น สั่งเค้กวันเกิด">
       <input type="text" class="cat-desc" maxlength="300" value="${escapeHtml(c.desc)}" placeholder="คำอธิบายใต้ปุ่ม (ไม่บังคับ)">
       <button class="btn btn-secondary btn-small cat-del" onclick="removeCategory(${index})">🗑️ ลบหมวด</button>
@@ -1261,9 +1295,59 @@ function removeCategory(index) {
   captureAllEdits();
   const cat = CATEGORIES[index];
   if(!cat) return;
-  if(!confirm(`ลบหมวด “${cat.name || 'ไม่มีชื่อ'}” ใช่ไหมคะ?\nหมวดและสินค้าในหมวดจะไม่แสดงหน้าร้าน (ออเดอร์เดิมใน Google Sheet ยังอยู่)\nต้องกด Save All Settings & Menu เพื่อยืนยัน`)) return;
+  if(!confirm(`ลบหมวด “${cat.name || 'ไม่มีชื่อ'}” ใช่ไหมคะ?\n⚠️ เมื่อกด Save All Settings & Menu ระบบจะลบทั้งชีตสินค้าและชีตออเดอร์ของหมวดนี้ใน Google Sheet ออกด้วย!`)) return;
   CATEGORIES.splice(index, 1);
   renderSettingsEditors();
+}
+
+// ── Emoji Picker for Category Icon ───────────────────────────
+const EMOJI_GROUPS = [
+  { icon:'🍪', label:'ขนม/อาหาร', items:['🍪','🧁','🍰','🎂','🍩','🥐','🥖','🥨','🥯','🥞','🧇','🍫','🍬','🍭','🍮','🍯','🍓','🍒','🍑','🍋','🍵','☕','🧋','🥛','🍦','🍨','🍧','🥧','🍱','🍙','🍜','🍣','🍡','🍢','🍿'] },
+  { icon:'🛍️', label:'สินค้า/แฟชั่น', items:['🛍️','🎁','🎀','📦','👕','👗','🧥','🧢','👜','🎒','👟','🧦','🧣','🧤','🕶️','💍','👑','🪞','🕯️','🧸','🖼️','📚','📓','✏️','🎨','🧵','🧶','🪡','🏷️','💳','🪪','🔑','🧲','📌','📎'] },
+  { icon:'💝', label:'หัวใจ/น่ารัก', items:['💝','💖','💗','💓','💞','💕','❤️','🩷','🧡','💛','💚','🩵','💙','💜','🤎','🤍','🖤','❣️','💌','🫶','🥰','😍','😘','🥳','🤩','🥹','✨','🌟','⭐','💫','🌈','☁️','🌙','☀️','🦋'] },
+  { icon:'💻', label:'ดิจิทัล/ไอที', items:['💻','🖥️','📱','⌨️','🖱️','🎧','🎤','🎵','🎶','🎬','📷','📹','🕹️','🎮','💾','💿','📂','📄','📝','📊','🔗','🌐','📡','⚡','🔋','💡','🔔','📢','📧','💬','🤖','👾','🧩','🎯','🚀'] },
+  { icon:'🐾', label:'สัตว์', items:['🐱','🐶','🐰','🐻','🐼','🐨','🦊','🐹','🐥','🐧','🦢','🦆','🦉','🦄','🐝','🐞','🐢','🐬','🐳','🦈','🐙','🪼','🦀','🦐','🦋','🐾','🦩','🦚','🦜','🐇','🐿️','🦔','🦦','🦥','🦭'] },
+  { icon:'🌸', label:'ธรรมชาติ/เทศกาล', items:['🌸','🌺','🌻','🌼','🌷','🌹','🥀','🪷','💐','🍀','🌿','🌱','🪴','🌵','🌴','🍁','🍂','❄️','☃️','🎄','🎃','🎆','🎇','🧨','🎈','🎉','🎊','🎋','🎍','🎎','🎏','🎐','🧧','🏮','🎑'] },
+  { icon:'😊', label:'หน้ายิ้ม/ท่าทาง', items:['😊','😄','😁','😆','😉','😋','😎','🤗','🤭','🫣','😌','😴','🤤','😇','🤠','🥸','🧐','🤓','😺','😸','😻','😽','👍','👏','🙌','🤝','🙏','✌️','🤞','🤟','🤘','👌','💪','✍️','💃'] },
+  { icon:'🏆', label:'สัญลักษณ์', items:['🏆','🥇','🎖️','🎫','🎟️','🔥','💥','💯','✅','☑️','🆕','🆓','🔝','🆒','💎','🔮','🪬','🧿','🪩','🎀','🪄','👑','🛡️','⚔️','🧭','⏳','⏰','📅','📍','🚩','📣','🔊','🎵','♻️','♾️'] }
+];
+let activeEmojiCatId = null;
+let activeEmojiGroup = 0;
+
+function openEmojiPicker(catId) {
+  activeEmojiCatId = catId;
+  const cat = categoryOf(catId);
+  document.getElementById('emojiCustomInput').value = cat?.icon || '';
+  renderEmojiPicker();
+  document.getElementById('emojiPickerBackdrop').classList.add('open');
+}
+function renderEmojiPicker() {
+  document.getElementById('emojiPickerTabs').innerHTML = EMOJI_GROUPS.map((g, idx) =>
+    `<button type="button" class="emoji-tab ${idx === activeEmojiGroup ? 'active' : ''}" title="${g.label}" onclick="activeEmojiGroup=${idx}; renderEmojiPicker();">${g.icon}</button>`
+  ).join('');
+  document.getElementById('emojiPickerGrid').innerHTML = EMOJI_GROUPS[activeEmojiGroup].items.map(em =>
+    `<button type="button" class="emoji-cell" onclick="selectCategoryEmoji('${em}')">${em}</button>`
+  ).join('');
+}
+function selectCategoryEmoji(emoji) {
+  if(!activeEmojiCatId) return;
+  const row = document.querySelector(`#categoryEditorList .cat-row[data-id="${activeEmojiCatId}"]`);
+  if(row) {
+    row.querySelector('.cat-icon').value = emoji;
+    row.querySelector('.cat-icon-display').textContent = emoji;
+  }
+  const cat = categoryOf(activeEmojiCatId);
+  if(cat) cat.icon = emoji;
+  closeEmojiPicker();
+}
+function applyCustomEmoji() {
+  const val = document.getElementById('emojiCustomInput').value.trim().slice(0, 8);
+  if(!val) return alert('กรุณาใส่อิโมจิที่ต้องการค่ะ');
+  selectCategoryEmoji(val);
+}
+function closeEmojiPicker() {
+  activeEmojiCatId = null;
+  document.getElementById('emojiPickerBackdrop').classList.remove('open');
 }
 
 const BLANK_IMG = 'data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=';
