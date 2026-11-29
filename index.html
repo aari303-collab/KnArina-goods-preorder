@@ -54,7 +54,7 @@ body { font-family:'Itim', cursive; background:var(--cream); color:var(--dark); 
 .form-section { background:#fff; border-radius:20px; padding:24px 20px; margin-bottom:18px; border:1.5px solid var(--light); }
 .field { margin-bottom:16px; }
 .field label { display:block; font-size:1.05rem; color:var(--mid); margin-bottom:8px; font-weight:bold;}
-input[type="tel"], input[type="password"], input[type="text"], input[type="number"], input[type="email"], textarea, select { width:100%; padding:12px; border:1.5px solid var(--light); border-radius:10px; font-family:'Itim', cursive; font-size:1rem; background:var(--cream); outline:none; transition:0.2s; }
+input[type="tel"], input[type="password"], input[type="text"], input[type="number"], input[type="email"], input[type="date"], textarea, select { width:100%; padding:12px; border:1.5px solid var(--light); border-radius:10px; font-family:'Itim', cursive; font-size:1rem; background:var(--cream); outline:none; transition:0.2s; }
 input:focus, textarea:focus, select:focus { border-color:var(--cookie); background:#fff; }
 
 .radio-group { display:flex; flex-direction:column; gap:10px; }
@@ -146,7 +146,10 @@ footer a { color:var(--dark); text-decoration:none; cursor:pointer; font-weight:
 .cat-row { background:#fff; border:1.5px solid var(--light); border-radius:12px; padding:12px; margin-bottom:10px; display:grid; grid-template-columns:64px 1fr 1fr auto; gap:8px; align-items:center; }
 .cat-row select { padding:10px; }
 .cat-row .cat-del { width:auto; margin:0; }
-@media (max-width:620px) { .cat-row { grid-template-columns:64px 1fr; } .cat-row .cat-desc, .cat-row .cat-kind, .cat-row .cat-del { grid-column:1 / -1; } }
+.cat-extra { grid-column:1 / -1; display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; padding-top:8px; border-top:1px dashed var(--light); }
+.cat-extra label { display:block; font-size:0.84rem; color:var(--mid); margin-bottom:3px; }
+.cat-extra input { padding:8px 10px; font-size:0.92rem; }
+@media (max-width:620px) { .cat-row { grid-template-columns:64px 1fr; } .cat-row .cat-desc, .cat-row .cat-kind, .cat-row .cat-del { grid-column:1 / -1; } .cat-extra { grid-template-columns:1fr; } }
 
 /* --- Toggle Switch --- */
 .toggle-wrap { display:inline-flex; align-items:center; gap:8px; cursor:pointer; user-select:none; font-size:0.9rem; color:var(--mid); }
@@ -270,10 +273,10 @@ footer a { color:var(--dark); text-decoration:none; cursor:pointer; font-weight:
       <label>วิธีการรับสินค้า *</label>
       <div class="radio-group">
         <label class="radio-label active" id="label-standard">
-          <input type="radio" name="delivMethod" value="standard" checked onchange="toggleAddress()"> 🚚 ค่าจัดส่ง 70 บาท
+          <input type="radio" name="delivMethod" value="standard" checked onchange="toggleAddress()"> <span id="labelStandardText">🚚 ค่าจัดส่ง 70 บาท</span>
         </label>
         <label class="radio-label" id="label-ems">
-          <input type="radio" name="delivMethod" value="ems" onchange="toggleAddress()"> 📦 ส่งแบบ EMS (ขนม)
+          <input type="radio" name="delivMethod" value="ems" onchange="toggleAddress()"> <span id="labelEmsText">📦 ส่งแบบ EMS</span>
         </label>
       </div>
     </div>
@@ -386,8 +389,7 @@ footer a { color:var(--dark); text-decoration:none; cursor:pointer; font-weight:
       </div>
       <div class="field"><label>ชื่อร้าน</label><input type="text" id="setShopName"></div>
       <div class="field"><label>ข้อความต้อนรับ</label><textarea id="setShopDesc"></textarea></div>
-      <div class="field"><label>ค่าจัดส่ง</label><p>ค่าส่ง 70 บาทต่อออเดอร์ · ขนมส่ง EMS เท่านั้น</p></div>
-      <p>รอบขาย 29 พ.ย. – 20 ธ.ค. 2026</p>
+      <div class="field"><label>ค่าจัดส่งและรอบวันขาย</label><p style="color:var(--mid); font-size:0.95rem;">สามารถตั้งค่าจัดส่งและวันเปิด-ปิดรอบขายแยกเฉพาะแต่ละหมวดออเดอร์ได้ในส่วน “🗂️ หมวดออเดอร์” ด้านล่างค่ะ</p></div>
       <div class="field"><label>Theme Color (คลิกเพื่อเลือกสี)</label><input type="color" id="setThemeColor" style="height:50px; cursor:pointer; padding: 5px;"></div>
       <div class="field">
         <label>ภาพพื้นหลัง (วางลิงก์รูป หรือ อัปโหลดจากเครื่อง)</label>
@@ -433,10 +435,10 @@ const API_URL = "https://script.google.com/macros/s/AKfycbz44Wha9KmlNzo41i52sAo7
 
 let SHOP_SETTINGS = {};
 const DEFAULT_CATEGORIES = [
-  { id:'cookie', name:'สั่งซื้อ Homemade คุกกี้', icon:'🍪', desc:'เปิดรับ 29 พ.ย. – 20 ธ.ค. 2026', kind:'physical' },
-  { id:'merch', name:'สั่งสินค้า / เซ็ตสินค้า', icon:'✨', desc:'สินค้ามีสต็อกและพรีออเดอร์', kind:'physical' },
-  { id:'charity', name:'Charity Set', icon:'💝', desc:'รายได้ 20 % นำไปบริจาคให้สถานรับเลี้ยงเด็กกำพร้าค่ะ', kind:'physical' },
-  { id:'digital', name:'Digital Product', icon:'💻', desc:'ส่งทางอีเมล ไม่มีค่าจัดส่ง', kind:'digital' }
+  { id:'cookie', name:'สั่งซื้อ Homemade คุกกี้', icon:'🍪', desc:'เปิดรับ 29 พ.ย. – 20 ธ.ค. 2026', kind:'physical', shippingFee:70, saleStart:'2026-11-29', saleEnd:'2026-12-20' },
+  { id:'merch', name:'สั่งสินค้า / เซ็ตสินค้า', icon:'✨', desc:'สินค้ามีสต็อกและพรีออเดอร์', kind:'physical', shippingFee:70, saleStart:'', saleEnd:'' },
+  { id:'charity', name:'Charity Set', icon:'💝', desc:'รายได้ 20 % นำไปบริจาคให้สถานรับเลี้ยงเด็กกำพร้าค่ะ', kind:'physical', shippingFee:70, saleStart:'', saleEnd:'' },
+  { id:'digital', name:'Digital Product', icon:'💻', desc:'ส่งทางอีเมล ไม่มีค่าจัดส่ง', kind:'digital', shippingFee:0, saleStart:'', saleEnd:'' }
 ];
 const BUILTIN_IDS = ['cookie','merch','charity','digital'];
 let CATEGORIES = DEFAULT_CATEGORIES.map(c => ({...c}));
@@ -452,10 +454,49 @@ let adminRevision = 0;
 let orderRequestId = null;
 const SHIPPING = { standard: { fee: 70, label: 'จัดส่ง' }, ems: { fee: 70, label: 'ส่งแบบ EMS' } };
 function escapeHtml(value) { return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-function cookieDateOpen(now = new Date()) {
-  return now >= new Date('2026-11-29T00:00:00+07:00') && now < new Date('2026-12-21T00:00:00+07:00');
+const TH_MONTHS = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+function formatThDate(iso) {
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(String(iso || ''))) return '';
+  const [y, m, d] = iso.split('-').map(Number);
+  return `${d} ${TH_MONTHS[m - 1]} ${y}`;
 }
-function canOrder(mode) { return SHOP_SETTINGS.isOpen !== false && (mode !== 'cookie' || (SHOP_SETTINGS.isCookieOpen !== false && cookieDateOpen())); }
+function formatSaleWindow(cat) {
+  if(!cat) return '';
+  const s = formatThDate(cat.saleStart), e = formatThDate(cat.saleEnd);
+  if(s && e) return `เปิดรับ ${s} – ${e}`;
+  if(s) return `เปิดรับตั้งแต่ ${s}`;
+  if(e) return `เปิดรับถึง ${e}`;
+  return '';
+}
+function categorySaleStatus(cat, now = new Date()) {
+  if(!cat) return 'closed';
+  if(cat.saleStart && /^\d{4}-\d{2}-\d{2}$/.test(cat.saleStart) && now < new Date(cat.saleStart + 'T00:00:00+07:00')) return 'before';
+  if(cat.saleEnd && /^\d{4}-\d{2}-\d{2}$/.test(cat.saleEnd) && now > new Date(cat.saleEnd + 'T23:59:59.999+07:00')) return 'ended';
+  return 'open';
+}
+function categoryShippingFee(mode) {
+  const cat = categoryOf(mode);
+  if(!cat || cat.kind === 'digital') return 0;
+  const n = Number(cat.shippingFee);
+  return cat.shippingFee !== '' && cat.shippingFee != null && Number.isFinite(n) && n >= 0 ? n : 70;
+}
+function canOrder(mode) {
+  const cat = categoryOf(mode);
+  if(!cat || SHOP_SETTINGS.isOpen === false) return false;
+  if(mode === 'cookie' && SHOP_SETTINGS.isCookieOpen === false) return false;
+  return categorySaleStatus(cat) === 'open';
+}
+function closedReason(mode) {
+  const cat = categoryOf(mode);
+  if(!cat) return 'ไม่พบหมวดสินค้านี้ค่ะ';
+  if(SHOP_SETTINGS.isOpen === false) return 'ขณะนี้ร้านปิดรับออเดอร์ชั่วคราวค่ะ';
+  if(mode === 'cookie' && SHOP_SETTINGS.isCookieOpen === false) return 'ขณะนี้ปิดรับออเดอร์หมวดขนมชั่วคราวค่ะ';
+  const st = categorySaleStatus(cat);
+  const win = formatSaleWindow(cat);
+  if(st === 'ended') return `หมดรอบวันขายหมวดนี้แล้วค่ะ${win ? ' (' + win + ')' : ''}`;
+  if(st === 'before') return `ยังไม่ถึงวันเปิดรับออเดอร์หมวดนี้ค่ะ${win ? ' (' + win + ')' : ''}`;
+  return 'ขณะนี้ปิดรับออเดอร์หมวดนี้ค่ะ';
+}
 function isPreorder(item) { return item?.saleType === 'preorder'; }
 function stockOf(item) { const n=Number(item?.stock); return item?.stock !== '' && item?.stock != null && Number.isSafeInteger(n) && n >= 0 ? n : 0; }
 function cartCount(cart,id) { return Object.entries(cart).reduce((sum,[key,qty]) => sum + (key.split('|')[0] === String(id) ? qty : 0), 0); }
@@ -474,7 +515,13 @@ function getProductOptions(item) {
 // Accepts the new {categories, menus} response and the older per-category keys.
 function applyShopData(data) {
   SHOP_SETTINGS = data.settings || {};
-  CATEGORIES = Array.isArray(data.categories) ? data.categories : Array.isArray(SHOP_SETTINGS.categories) ? SHOP_SETTINGS.categories : DEFAULT_CATEGORIES.map(c => ({...c}));
+  const rawCats = Array.isArray(data.categories) ? data.categories : Array.isArray(SHOP_SETTINGS.categories) ? SHOP_SETTINGS.categories : DEFAULT_CATEGORIES;
+  CATEGORIES = rawCats.map(c => {
+    const def = DEFAULT_CATEGORIES.find(d => d.id === c.id);
+    const kind = c.kind === 'digital' ? 'digital' : 'physical';
+    const fee = kind === 'digital' ? 0 : (c.shippingFee === '' || c.shippingFee == null ? (def?.shippingFee ?? 70) : Number(c.shippingFee));
+    return { ...c, kind, shippingFee: Number.isFinite(fee) && fee >= 0 ? fee : 70, saleStart: c.saleStart != null ? String(c.saleStart) : (def?.saleStart || ''), saleEnd: c.saleEnd != null ? String(c.saleEnd) : (def?.saleEnd || '') };
+  });
   const legacy = { cookie:data.menu, merch:data.merchMenu, charity:data.charityMenu, digital:data.digitalMenu };
   MENUS = {};
   CATEGORIES.forEach(c => {
@@ -483,7 +530,7 @@ function applyShopData(data) {
   });
 }
 function allowAdd(id,delta=1,sizeName='') {
-  if(!canOrder(currentMode)) { alert('ขณะนี้ปิดรับออเดอร์หมวดนี้ค่ะ รอบนี้เปิด 29 พ.ย. – 20 ธ.ค. 2026'); return false; }
+  if(!canOrder(currentMode)) { alert(closedReason(currentMode)); return false; }
   const item = modeMenu(currentMode).find(m => String(m.id)===String(id));
   if(!item || item.visible === false) { alert('สินค้านี้ปิดการแสดงผลแล้วค่ะ'); return false; }
   const cart = modeCart(currentMode);
@@ -503,7 +550,7 @@ function allowAdd(id,delta=1,sizeName='') {
   return true;
 }
 function validateCart() {
-  if(!canOrder(currentMode)) { alert('ขณะนี้ปิดรับออเดอร์หมวดนี้ค่ะ รอบนี้เปิด 29 พ.ย. – 20 ธ.ค. 2026'); return false; }
+  if(!canOrder(currentMode)) { alert(closedReason(currentMode)); return false; }
   const cart = modeCart(currentMode);
   const menu = modeMenu(currentMode);
   if(!Object.keys(cart).length) { alert('กรุณาเลือกสินค้าอย่างน้อย 1 ชิ้นค่ะ'); return false; }
@@ -603,11 +650,20 @@ function renderModeCards() {
   if(!CATEGORIES.length) { area.innerHTML = '<p style="text-align:center;color:var(--mid);">ยังไม่มีหมวดสินค้าเปิดขายค่ะ</p>'; return; }
   area.innerHTML = CATEGORIES.map(c => {
     const open = canOrder(c.id);
-    const closedNote = !open && c.id === 'cookie' ? "<br><span style='font-size:1rem; color:var(--red);'>(เปิด 29 พ.ย. – 20 ธ.ค. 2026)</span>" : '';
+    const status = categorySaleStatus(c);
+    const winText = formatSaleWindow(c);
+    let closedNote = '';
+    if(!open) {
+      if(status === 'ended') closedNote = `<br><span style='font-size:0.95rem; color:var(--red);'>(หมดรอบวันขายแล้ว · ปิดรับอัตโนมัติ)</span>`;
+      else if(status === 'before') closedNote = `<br><span style='font-size:0.95rem; color:var(--red);'>(ยังไม่ถึงรอบขาย${winText ? ' · ' + escapeHtml(winText) : ''})</span>`;
+      else closedNote = `<br><span style='font-size:0.95rem; color:var(--red);'>(ปิดรับชั่วคราว)</span>`;
+    }
+    const showWinLine = winText && (!c.desc || !c.desc.includes(formatThDate(c.saleEnd || c.saleStart)));
     return `<div class="mode-card" style="${open ? '' : 'opacity:.5;pointer-events:none;'}" onclick="selectMode('${c.id}')">
       <div class="mode-icon">${escapeHtml(c.icon || '🛍️')}</div>
       <div class="mode-title">${escapeHtml(c.name)}${closedNote}</div>
       ${c.desc ? `<div style="font-size:0.9rem; color:var(--mid); margin-top:5px; white-space:pre-wrap;">${escapeHtml(c.desc)}</div>` : ''}
+      ${showWinLine ? `<div style="font-size:0.85rem; color:var(--green); margin-top:4px;">📅 ${escapeHtml(winText)}</div>` : ''}
     </div>`;
   }).join('');
 }
@@ -615,7 +671,7 @@ function renderModeCards() {
 function selectMode(mode) {
   const cat = categoryOf(mode);
   if(!cat) return alert('ไม่พบหมวดนี้ กรุณารีเฟรชหน้าเว็บค่ะ');
-  if(!canOrder(mode)) return alert('ขณะนี้ปิดรับออเดอร์หมวดนี้ค่ะ');
+  if(!canOrder(mode)) return alert(closedReason(mode));
   currentMode = mode;
   document.getElementById('modeTitle').textContent = `${cat.name} ${cat.icon || ''}`.trim();
   renderMenu();
@@ -740,8 +796,13 @@ function goToShipping() {
   const targetCart = modeCart(currentMode);
   if (Object.keys(targetCart).length === 0) return alert('กรุณาเลือกสินค้าอย่างน้อย 1 ชิ้นค่ะ ✨');
   const isDigital = isDigitalMode(currentMode);
+  const fee = categoryShippingFee(currentMode);
+  const feeText = fee > 0 ? `${fee.toLocaleString()} บาท` : 'ส่งฟรี';
+  document.getElementById('labelStandardText').textContent = `🚚 ค่าจัดส่ง (${feeText})`;
+  document.getElementById('labelEmsText').textContent = `📦 ส่งแบบ EMS (${feeText})`;
   if(currentMode === 'cookie') { document.querySelector('input[name="delivMethod"][value="ems"]').checked = true; document.getElementById('label-standard').style.display='none'; }
   else document.getElementById('label-standard').style.display='flex';
+  toggleAddress();
   document.getElementById('deliveryMethodField').style.display = isDigital ? 'none' : 'block';
   document.getElementById('addressFieldContainer').style.display = isDigital ? 'none' : 'block';
   showPage('shippingPage');
@@ -790,7 +851,7 @@ function goToReview() {
   
   const subtotal = items.reduce((s, i) => s+i.subtotal, 0);
   
-  const shipping = isDigital ? 0 : SHIPPING[delivMethod].fee;
+  const shipping = isDigital ? 0 : categoryShippingFee(currentMode);
   const gifts = subtotal >= 500 ? [{ name: "Lucky ticket", qty: 1, price: 0, subtotal: 0 }] : [];
   const code = String(document.getElementById('discountCodeInput').value || '').trim().toUpperCase();
   const discountEntry = code && Array.isArray(SHOP_SETTINGS.discountCodes) ? SHOP_SETTINGS.discountCodes.find(c => String(c.code).toUpperCase() === code && !c.used) : null;
@@ -1113,18 +1174,60 @@ function renderCategoryEditor() {
   if(!CATEGORIES.length) { list.innerHTML = '<p style="text-align:center;color:#888;padding:12px;">ยังไม่มีหมวด กด “+ เพิ่มหมวดออเดอร์” ได้เลยค่ะ</p>'; return; }
   list.innerHTML = CATEGORIES.map((c, index) => {
     const builtin = BUILTIN_IDS.includes(c.id);
+    const isDig = c.kind === 'digital';
+    const fee = isDig ? 0 : (c.shippingFee ?? 70);
+    const status = categorySaleStatus(c);
+    const statusBadge = !c.saleStart && !c.saleEnd
+      ? '<span style="color:var(--mid);font-size:0.82rem;">เปิดตลอด (ไม่ได้จำกัดวันขาย)</span>'
+      : status === 'open'
+        ? '<span style="color:var(--green);font-size:0.82rem;font-weight:bold;">🟢 อยู่ในรอบวันขาย</span>'
+        : status === 'before'
+          ? '<span style="color:var(--cookie);font-size:0.82rem;font-weight:bold;">⏳ ยังไม่ถึงวันเปิดรอบขาย</span>'
+          : '<span style="color:var(--red);font-size:0.82rem;font-weight:bold;">🔴 หมดรอบวันขายแล้ว (ปิดรับอัตโนมัติ)</span>';
     return `
     <div class="cat-row" data-id="${c.id}">
       <input type="text" class="cat-icon" maxlength="8" value="${escapeHtml(c.icon)}" placeholder="🛍️" title="ไอคอน (อีโมจิ)" style="text-align:center;font-size:1.3rem;padding:8px;">
       <input type="text" class="cat-name" maxlength="80" value="${escapeHtml(c.name)}" placeholder="ชื่อหมวด เช่น สั่งเค้กวันเกิด">
       <input type="text" class="cat-desc" maxlength="300" value="${escapeHtml(c.desc)}" placeholder="คำอธิบายใต้ปุ่ม (ไม่บังคับ)">
       <button class="btn btn-secondary btn-small cat-del" onclick="removeCategory(${index})">🗑️ ลบหมวด</button>
-      <select class="cat-kind" ${builtin ? 'disabled' : ''} style="grid-column:1 / -1;">
-        <option value="physical" ${c.kind !== 'digital' ? 'selected' : ''}>📦 สินค้าจัดส่ง (ค่าส่ง 70 บาท${c.id === 'cookie' ? ' · EMS เท่านั้น' : ''})</option>
-        <option value="digital" ${c.kind === 'digital' ? 'selected' : ''}>💻 สินค้าดิจิทัล (ส่งทางอีเมล ไม่มีค่าส่ง)</option>
+      <select class="cat-kind" ${builtin ? 'disabled' : ''} onchange="toggleCategoryKind(this)" style="grid-column:1 / -1;">
+        <option value="physical" ${!isDig ? 'selected' : ''}>📦 สินค้าจัดส่ง${c.id === 'cookie' ? ' (EMS เท่านั้น)' : ''}</option>
+        <option value="digital" ${isDig ? 'selected' : ''}>💻 สินค้าดิจิทัล (ส่งทางอีเมล ไม่มีค่าส่ง)</option>
       </select>
+      <div class="cat-extra">
+        <div>
+          <label>🚚 ค่าจัดส่ง (บาท)${isDig ? ' (ดิจิทัล = 0)' : ''}</label>
+          <input type="number" min="0" step="1" class="cat-fee" ${isDig ? 'disabled' : ''} value="${fee}" placeholder="70">
+        </div>
+        <div>
+          <label>📅 วันเริ่มรอบขาย (ไม่ใส่ = เปิดทันที)</label>
+          <input type="date" class="cat-start" value="${escapeHtml(c.saleStart || '')}">
+        </div>
+        <div>
+          <label>⏰ วันสิ้นสุดรอบขาย (หมดวันปิดอัตโนมัติ)</label>
+          <input type="date" class="cat-end" value="${escapeHtml(c.saleEnd || '')}">
+        </div>
+        <div style="grid-column:1 / -1; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+          ${statusBadge}
+          ${(c.saleStart || c.saleEnd) ? `<button type="button" class="btn btn-secondary btn-small" style="width:auto;margin:0;padding:4px 10px;font-size:0.8rem;" onclick="clearCategoryDates('${c.id}')">ล้างวันขาย</button>` : ''}
+        </div>
+      </div>
     </div>`;
   }).join('');
+}
+function toggleCategoryKind(select) {
+  const row = select.closest('.cat-row');
+  const isDig = select.value === 'digital';
+  const feeInput = row.querySelector('.cat-fee');
+  feeInput.disabled = isDig;
+  if(isDig) feeInput.value = 0;
+  else if(feeInput.value === '' || Number(feeInput.value) === 0) feeInput.value = 70;
+}
+function clearCategoryDates(catId) {
+  captureAllEdits();
+  const cat = categoryOf(catId);
+  if(cat) { cat.saleStart = ''; cat.saleEnd = ''; }
+  renderCategoryEditor();
 }
 function captureCategoryEdits() {
   document.querySelectorAll('#categoryEditorList .cat-row').forEach(row => {
@@ -1134,6 +1237,10 @@ function captureCategoryEdits() {
     cat.name = row.querySelector('.cat-name').value.trim();
     cat.desc = row.querySelector('.cat-desc').value.trim();
     if(!BUILTIN_IDS.includes(cat.id)) cat.kind = row.querySelector('.cat-kind').value === 'digital' ? 'digital' : 'physical';
+    const feeVal = row.querySelector('.cat-fee')?.value;
+    cat.shippingFee = cat.kind === 'digital' ? 0 : (feeVal === '' || feeVal == null ? 70 : Number(feeVal));
+    cat.saleStart = (row.querySelector('.cat-start')?.value || '').trim();
+    cat.saleEnd = (row.querySelector('.cat-end')?.value || '').trim();
   });
 }
 function captureAllEdits() {
@@ -1144,7 +1251,7 @@ function addCategory() {
   captureAllEdits();
   if(CATEGORIES.length >= 30) return alert('เพิ่มหมวดได้สูงสุด 30 หมวดค่ะ');
   const id = 'cat' + Date.now().toString(36);
-  CATEGORIES.push({ id, name: 'หมวดใหม่', icon: '🛍️', desc: '', kind: 'physical' });
+  CATEGORIES.push({ id, name: 'หมวดใหม่', icon: '🛍️', desc: '', kind: 'physical', shippingFee: 70, saleStart: '', saleEnd: '' });
   MENUS[id] = [];
   renderSettingsEditors();
   const input = document.querySelector(`#categoryEditorList .cat-row[data-id="${id}"] .cat-name`);
@@ -1493,6 +1600,10 @@ function saveAdminSettings() {
   if(stocks.some(input => input.value === '' || !Number.isSafeInteger(Number(input.value)) || Number(input.value) < 0)) return alert('กรุณาใส่สต็อกเป็นจำนวนเต็มตั้งแต่ 0 ขึ้นไปค่ะ');
   captureAllEdits();
   if(CATEGORIES.some(c => !c.name)) return alert('กรุณาตั้งชื่อหมวดออเดอร์ให้ครบทุกหมวดค่ะ');
+  for(const c of CATEGORIES) {
+    if(c.kind !== 'digital' && (!Number.isFinite(Number(c.shippingFee)) || Number(c.shippingFee) < 0)) return alert(`ค่าจัดส่งของหมวด "${c.name}" ต้องเป็นตัวเลขตั้งแต่ 0 ขึ้นไปค่ะ`);
+    if(c.saleStart && c.saleEnd && c.saleStart > c.saleEnd) return alert(`วันสิ้นสุดรอบขายของหมวด "${c.name}" ต้องไม่ก่อนวันเริ่มรอบขายค่ะ`);
+  }
   if([...document.querySelectorAll('#menuEditors .m-name')].some(input => !input.value.trim())) return alert('กรุณาใส่ชื่อสินค้าให้ครบทุกรายการ (หรือลบรายการที่ว่างออก) ค่ะ');
   if([...document.querySelectorAll('#menuEditors .m-price')].some(input => input.value === '' || !Number.isFinite(Number(input.value)) || Number(input.value) < 0)) return alert('กรุณาใส่ราคาสินค้าเป็นตัวเลขตั้งแต่ 0 ขึ้นไปค่ะ');
 
@@ -1533,7 +1644,7 @@ function saveAdminSettings() {
 
   const payload = { 
     action: "saveAdminSettings", revision: adminRevision, settings: newSettings, 
-    categories: CATEGORIES.map(c => ({ id:c.id, name:c.name, icon:c.icon, desc:c.desc, kind:c.kind })),
+    categories: CATEGORIES.map(c => ({ id:c.id, name:c.name, icon:c.icon, desc:c.desc, kind:c.kind, shippingFee: c.kind === 'digital' ? 0 : Number(c.shippingFee ?? 70), saleStart: c.saleStart || '', saleEnd: c.saleEnd || '' })),
     menus: Object.fromEntries(CATEGORIES.map(c => [c.id, modeMenu(c.id).map(m => ({
       id: m.id, image: m.image, name: m.name, desc: m.desc, price: Number(m.price),
       sizes: m.options?.length ? '' : (m.sizes || ''),
