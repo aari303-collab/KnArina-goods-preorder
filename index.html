@@ -146,6 +146,8 @@ footer a { color:var(--dark); text-decoration:none; cursor:pointer; font-weight:
 .edit-menu-row > div { min-width:0; }
 @media (max-width:520px) {
   .edit-menu-row { grid-template-columns:1fr; }
+  .discount-create-row { grid-template-columns:1fr 100px !important; }
+  .discount-create-row button { grid-column:1 / -1; }
   .img-upload-box { display:grid; grid-template-columns:70px 1fr; gap:8px; align-items:center; }
   .img-upload-box input[type="file"] { grid-column:1 / -1; }
   #ownerPage > .header { flex-wrap:wrap; gap:8px; }
@@ -175,7 +177,7 @@ footer a { color:var(--dark); text-decoration:none; cursor:pointer; font-weight:
     <div class="mode-card" id="btnModeCookie" onclick="selectMode('cookie')">
       <div class="mode-icon">🍪</div>
       <div class="mode-title">สั่งซื้อ Homemade คุกกี้</div>
-      <div style="font-size:0.9rem; color:var(--mid); margin-top:5px;">เปิดรับ 10 ก.ย. – 10 ต.ค. 2026</div>
+      <div style="font-size:0.9rem; color:var(--mid); margin-top:5px;">เปิดรับ 29 พ.ย. – 20 ธ.ค. 2026</div>
     </div>
     <div class="mode-card" id="btnModeMerch" onclick="selectMode('merch')">
       <div class="mode-icon">✨</div>
@@ -199,7 +201,7 @@ footer a { color:var(--dark); text-decoration:none; cursor:pointer; font-weight:
   <div class="header">
     <h1 id="modeTitle">เลือกสินค้า</h1>
     <p>STEP 1: เลือกรายการที่ต้องการ 🛒</p>
-    <p style="margin-top:12px;color:var(--green);">🎁 ยอดสินค้าครบ 1,000 บาท ขึ้นไปรับ Mini Memory Book และ Situation voice [Arina in the Kitchen] ทุกหมวด<br><small>คำนวณต่อออเดอร์ ไม่รวมค่าจัดส่ง</small></p>
+    <p style="margin-top:12px;color:var(--green);">🎟️ ยอดสินค้าครบ 500 บาท รับ Lucky ticket 1 ใบ<br><small>คำนวณจากยอดสินค้าก่อนค่าส่งและส่วนลด</small></p>
   </div>
   <div class="items-list" id="menuList"></div>
   <button class="btn btn-primary" onclick="goToShipping()">ถัดไป (กรอกข้อมูลจัดส่ง) ✦</button>
@@ -216,10 +218,10 @@ footer a { color:var(--dark); text-decoration:none; cursor:pointer; font-weight:
       <label>วิธีการรับสินค้า *</label>
       <div class="radio-group">
         <label class="radio-label active" id="label-standard">
-          <input type="radio" name="delivMethod" value="standard" checked onchange="toggleAddress()"> 🚚 ส่งแบบธรรมดา — 50 บาท
+          <input type="radio" name="delivMethod" value="standard" checked onchange="toggleAddress()"> 🚚 ค่าจัดส่ง 70 บาท
         </label>
         <label class="radio-label" id="label-ems">
-          <input type="radio" name="delivMethod" value="ems" onchange="toggleAddress()"> 📦 ส่งแบบ EMS — 90 บาท
+          <input type="radio" name="delivMethod" value="ems" onchange="toggleAddress()"> 📦 ส่งแบบ EMS (ขนม)
         </label>
       </div>
     </div>
@@ -243,6 +245,8 @@ footer a { color:var(--dark); text-decoration:none; cursor:pointer; font-weight:
     <div id="reviewGifts" style="color:var(--green);margin-bottom:16px;" hidden></div>
     <div class="r-shipping"><span>ค่าสินค้า (Subtotal)</span><span id="reviewSubtotal">฿0</span></div>
     <div class="r-shipping" style="border:none;"><span>ค่าจัดส่ง (Shipping)</span><span id="reviewShipping">฿0</span></div>
+    <div class="field" style="margin-top:14px;"><label for="discountCodeInput">รหัสส่วนลด</label><input type="text" id="discountCodeInput" placeholder="ใส่รหัสส่วนลด แล้วกดตรวจสอบ" autocomplete="off"><button class="btn btn-secondary btn-small" style="margin-top:8px" type="button" onclick="applyDiscountToReview()">ตรวจสอบรหัสส่วนลด</button><div id="discountMessage" style="color:var(--mid);font-size:.95rem"></div></div>
+    <div class="r-shipping" id="reviewDiscountRow" hidden><span>ส่วนลด</span><span id="reviewDiscount">-฿0</span></div>
   </div>
 
   <div class="r-box" style="text-align:center; background:#fffbf5;">
@@ -302,6 +306,7 @@ footer a { color:var(--dark); text-decoration:none; cursor:pointer; font-weight:
     <div class="nav-btn active" onclick="switchAdminTab('tabSummary', this)">📊 Summary</div>
     <div class="nav-btn" onclick="switchAdminTab('tabOrders', this)">📋 Orders</div>
     <div class="nav-btn" onclick="switchAdminTab('tabSettings', this)">⚙️ Settings</div>
+    <div class="nav-btn" onclick="switchAdminTab('tabDiscounts', this)">🏷️ รหัสส่วนลด</div>
   </div>
 
   <div id="tabSummary" class="admin-tab-content active">
@@ -334,8 +339,8 @@ footer a { color:var(--dark); text-decoration:none; cursor:pointer; font-weight:
       </div>
       <div class="field"><label>ชื่อร้าน</label><input type="text" id="setShopName"></div>
       <div class="field"><label>ข้อความต้อนรับ</label><textarea id="setShopDesc"></textarea></div>
-      <div class="field"><label>ค่าจัดส่ง</label><p>ธรรมดา 50 บาท / EMS 90 บาท</p></div>
-      <p>ขนมเปิดรับวันที่ 10 ก.ย. – 10 ต.ค. 2026</p>
+      <div class="field"><label>ค่าจัดส่ง</label><p>ค่าส่ง 70 บาทต่อออเดอร์ · ขนมส่ง EMS เท่านั้น</p></div>
+      <p>รอบขาย 29 พ.ย. – 20 ธ.ค. 2026</p>
       <div class="field"><label>Theme Color (คลิกเพื่อเลือกสี)</label><input type="color" id="setThemeColor" style="height:50px; cursor:pointer; padding: 5px;"></div>
       <div class="field">
         <label>ภาพพื้นหลัง (วางลิงก์รูป หรือ อัปโหลดจากเครื่อง)</label>
@@ -363,6 +368,22 @@ footer a { color:var(--dark); text-decoration:none; cursor:pointer; font-weight:
       <div id="menuEditorList_charity"></div>
     </div>
     <button class="btn btn-primary" id="btnSaveAdmin" onclick="saveAdminSettings()">Save All Settings & Menu</button>
+  </div>
+
+  <div id="tabDiscounts" class="admin-tab-content">
+    <div class="form-section">
+      <div class="section-label">🏷️ จัดการรหัสส่วนลด</div>
+      <p style="color:var(--mid);margin-bottom:16px;">เพิ่มโค้ดและเปอร์เซ็นต์ส่วนลด ลูกค้ากรอกโค้ดนี้ได้ในหน้าตรวจสอบออเดอร์ โค้ดจะถูกทำเครื่องหมายว่าใช้แล้วเมื่อออเดอร์สำเร็จ</p>
+      <div class="discount-create-row" style="display:grid;grid-template-columns:1fr 120px auto;gap:8px;align-items:end;margin-bottom:18px;">
+        <div class="field" style="margin:0"><label for="newDiscountCode">โค้ดส่วนลด</label><input id="newDiscountCode" type="text" maxlength="40" placeholder="เช่น ARINA10"></div>
+        <div class="field" style="margin:0"><label for="newDiscountValue" id="newDiscountValueLabel">ส่วนลด (%)</label><input id="newDiscountValue" type="number" min="1" max="100" step="1" value="10"></div>
+        <button class="btn btn-secondary btn-small" style="margin:0;min-height:44px" onclick="addDiscountCode()">+ เพิ่มโค้ด</button>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;margin:-8px 0 16px;letter-spacing:0;text-transform:none;"><input type="checkbox" id="newDiscountIsPercent" checked onchange="toggleDiscountValueType()" style="width:auto;flex:0 0 auto;"> <span>ใช้ส่วนลดเป็นเปอร์เซ็นต์ (%) <span style="font-weight:normal;color:var(--mid)">(ไม่เลือก = จำนวนบาท)</span></span></div>
+      <div id="discountCodeList"></div>
+      <div id="discountCodeStatus" style="margin-top:10px;color:var(--mid)"></div>
+      <button class="btn btn-primary" id="btnSaveDiscounts" onclick="saveDiscountCodes()">บันทึกรหัสส่วนลด</button>
+    </div>
   </div>
 </div>
 
@@ -393,10 +414,10 @@ let adminLoggedIn = false;
 let adminToken = "";
 let adminRevision = 0;
 let orderRequestId = null;
-const SHIPPING = { standard: { fee: 50, label: 'ส่งแบบธรรมดา' }, ems: { fee: 90, label: 'ส่งแบบ EMS' } };
+const SHIPPING = { standard: { fee: 70, label: 'จัดส่ง' }, ems: { fee: 70, label: 'ส่งแบบ EMS' } };
 function escapeHtml(value) { return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function cookieDateOpen(now = new Date()) {
-  return now >= new Date('2026-09-09T00:00:00+07:00') && now < new Date('2026-10-11T00:00:00+07:00');
+  return now >= new Date('2026-11-29T00:00:00+07:00') && now < new Date('2026-12-21T00:00:00+07:00');
 }
 function canOrder(mode) { return SHOP_SETTINGS.isOpen !== false && (mode !== 'cookie' || (SHOP_SETTINGS.isCookieOpen !== false && cookieDateOpen())); }
 function isPreorder(item) { return item?.saleType === 'preorder'; }
@@ -406,13 +427,13 @@ function modeCart(mode) { return mode === 'cookie' ? cartCookie : mode === 'merc
 function modeMenu(mode) { return mode === 'cookie' ? MENU : mode === 'merch' ? MERCH_MENU : mode === 'charity' ? CHARITY_MENU : DIGITAL_MENU; }
 function modeHasStock(mode) { return mode === 'merch' || mode === 'digital' || mode === 'charity'; }
 function allowAdd(id,delta=1) {
-  if(!canOrder(currentMode)) { alert('ขณะนี้ปิดรับออเดอร์หมวดนี้ค่ะ ขนมเปิด 9 ก.ย. – 10 ต.ค. 2026'); return false; }
+  if(!canOrder(currentMode)) { alert('ขณะนี้ปิดรับออเดอร์หมวดนี้ค่ะ รอบนี้เปิด 29 พ.ย. – 20 ธ.ค. 2026'); return false; }
   const item = modeMenu(currentMode).find(m => String(m.id)===String(id));
   if(modeHasStock(currentMode) && !isPreorder(item) && cartCount(modeCart(currentMode),id)+delta > stockOf(item)) { alert('จำนวนสินค้าเกินสต็อกที่เหลือค่ะ'); return false; }
   return true;
 }
 function validateCart() {
-  if(!canOrder(currentMode)) { alert('ขณะนี้ปิดรับออเดอร์หมวดนี้ค่ะ ขนมเปิด 9 ก.ย. – 10 ต.ค. 2026'); return false; }
+  if(!canOrder(currentMode)) { alert('ขณะนี้ปิดรับออเดอร์หมวดนี้ค่ะ รอบนี้เปิด 29 พ.ย. – 20 ธ.ค. 2026'); return false; }
   const cart = modeCart(currentMode);
   const menu = modeMenu(currentMode);
   if(!Object.keys(cart).length) { alert('กรุณาเลือกสินค้าอย่างน้อย 1 ชิ้นค่ะ'); return false; }
@@ -434,7 +455,7 @@ function readPhone(id) {
 function routeAdmin() { if(location.hash === '#admin') showPage(adminLoggedIn ? 'ownerPage' : 'adminLoginPage'); }
 window.addEventListener('hashchange',routeAdmin);
 async function postData(payload) {
-  if(['saveAdminSettings','getAdminData'].includes(payload.action)) payload.token = adminToken;
+  if(['saveAdminSettings','saveDiscountCodes','getAdminData'].includes(payload.action)) payload.token = adminToken;
   const response=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});
   if(!response.ok) throw Error('ส่งข้อมูลไม่สำเร็จ');
   const raw=await response.text();
@@ -493,7 +514,7 @@ function applyShopSettings() {
     if(!canOrder('cookie')) {
       btnCookie.style.opacity = '0.5';
       btnCookie.style.pointerEvents = 'none';
-      btnCookie.querySelector('.mode-title').innerHTML = "สั่งขนม / คุกกี้<br><span style='font-size:1rem; color:var(--red);'>(เปิด 9 ก.ย. – 10 ต.ค. 2026)</span>";
+      btnCookie.querySelector('.mode-title').innerHTML = "สั่งขนม / คุกกี้<br><span style='font-size:1rem; color:var(--red);'>(เปิด 29 พ.ย. – 20 ธ.ค. 2026)</span>";
     } else {
       btnCookie.style.opacity = '1';
       btnCookie.style.pointerEvents = 'auto';
@@ -616,6 +637,8 @@ function goToShipping() {
   const targetCart = modeCart(currentMode);
   if (Object.keys(targetCart).length === 0) return alert('กรุณาเลือกสินค้าอย่างน้อย 1 ชิ้นค่ะ ✨');
   const isDigital = currentMode === 'digital';
+  if(currentMode === 'cookie') { document.querySelector('input[name="delivMethod"][value="ems"]').checked = true; document.getElementById('label-standard').style.display='none'; }
+  else document.getElementById('label-standard').style.display='flex';
   document.getElementById('deliveryMethodField').style.display = isDigital ? 'none' : 'block';
   document.getElementById('addressFieldContainer').style.display = isDigital ? 'none' : 'block';
   showPage('shippingPage');
@@ -663,11 +686,13 @@ function goToReview() {
   const subtotal = items.reduce((s, i) => s+i.subtotal, 0);
   
   const shipping = isDigital ? 0 : SHIPPING[delivMethod].fee;
-  const gifts = subtotal >= 1000 ? [
-    { name: "Mini Memory Book", qty: 1, price: 0, subtotal: 0 },
-    { name: "Situation voice [Arina in the Kitchen]", qty: 1, price: 0, subtotal: 0 }
-  ] : [];
-  const grandTotal = subtotal + shipping;
+  const gifts = subtotal >= 500 ? [{ name: "Lucky ticket", qty: 1, price: 0, subtotal: 0 }] : [];
+  const code = String(document.getElementById('discountCodeInput').value || '').trim().toUpperCase();
+  const discountEntry = code && Array.isArray(SHOP_SETTINGS.discountCodes) ? SHOP_SETTINGS.discountCodes.find(c => String(c.code).toUpperCase() === code && !c.used) : null;
+  const discountType = discountEntry && discountEntry.type === 'amount' ? 'amount' : 'percent';
+  const discountValue = discountEntry ? Number(discountEntry.value != null ? discountEntry.value : discountEntry.percent) : 0;
+  const discount = discountEntry ? Math.min(subtotal, discountType === 'amount' ? discountValue : Math.round(subtotal * discountValue / 100)) : 0;
+  const grandTotal = subtotal + shipping - discount;
 
   const itemsForDb = [...items, ...gifts];
   if(shipping > 0) itemsForDb.push({ name: "+ " + SHIPPING[delivMethod].label, qty: 1, subtotal: shipping });
@@ -677,7 +702,7 @@ function goToReview() {
     time: new Date().toLocaleString('th-TH'),
     name, phone, email, address: isDigital ? '' : `[${SHIPPING[delivMethod].label}] ${address}`, notes,
     shippingMethod: isDigital ? '' : delivMethod, shippingFee: shipping,
-    lineItems: Object.entries(targetCart).map(([key, qty]) => ({ productId: key.split('|')[0], size: key.split('|')[1] || '', qty })), 
+    lineItems: Object.entries(targetCart).map(([key, qty]) => ({ productId: key.split('|')[0], size: key.split('|')[1] || '', qty })), discountCode: discountEntry ? code : '',
     items: itemsForDb, total: grandTotal 
   };
 
@@ -688,6 +713,10 @@ function goToReview() {
   document.getElementById('reviewGifts').innerHTML = gifts.map(gift => '<div>🎁 ของแถม: ' + escapeHtml(gift.name) + ' ×1 (ฟรี)</div>').join('');
   document.getElementById('reviewSubtotal').textContent = `฿${subtotal}`;
   document.getElementById('reviewShipping').textContent = isDigital ? 'ส่งทางอีเมล (ฟรี)' : `฿${shipping}`;
+  document.getElementById('reviewDiscountRow').hidden = !discount;
+  document.getElementById('reviewDiscount').textContent = `-฿${discount.toLocaleString()}`;
+  document.getElementById('discountMessage').textContent = code ? (discountEntry ? `ใช้ส่วนลด ${discountType === 'amount' ? discountValue.toLocaleString() + ' บาท' : discountValue + '%' } แล้ว` : 'รหัสไม่ถูกต้องหรือใช้ไปแล้ว') : '';
+  document.getElementById('reviewTotalText').innerHTML = `ยอดรวม ฿${grandTotal.toLocaleString()}<br><small style="color:var(--mid)">🎟️ จับรางวัลในไลฟ์ 21/12/2026</small>`;
   
   document.getElementById('reviewAddress').innerHTML = isDigital
     ? '✉️ จัดส่งไฟล์/ลิงก์ให้ทางอีเมลหลังยืนยันออเดอร์'
@@ -703,7 +732,14 @@ function updatePaymentMode() {
   currentOrder.paymentType = 'เต็มจำนวน 100%';
   currentOrder.paidAmount = currentOrder.total;
   currentOrder.remainingAmount = 0;
-  document.getElementById('reviewTotalText').textContent = 'ชำระเต็มจำนวน: ฿' + currentOrder.total.toLocaleString();
+  document.getElementById('reviewTotalText').innerHTML = 'ชำระเต็มจำนวน: ฿' + currentOrder.total.toLocaleString() + '<br><small style="color:var(--mid)">🎟️ จับรางวัลในไลฟ์ 21/12/2026</small>';
+}
+function applyDiscountToReview() {
+  const code = String(document.getElementById('discountCodeInput').value || '').trim().toUpperCase();
+  const entry = (SHOP_SETTINGS.discountCodes || []).find(c => String(c.code).trim().toUpperCase() === code && !c.used);
+  if(!entry) { document.getElementById('discountMessage').textContent = 'ไม่พบรหัสส่วนลด หรือรหัสนี้ถูกใช้แล้ว'; return; }
+  document.getElementById('discountMessage').textContent = `ตรวจพบโค้ดส่วนลด ${Number(entry.value != null ? entry.value : entry.percent).toLocaleString()} ${entry.type === 'amount' ? 'บาท' : '%'}`;
+  goToReview();
 }
 
 async function confirmOrder() {
@@ -763,6 +799,83 @@ function switchAdminTab(tabId, btnEl) {
   btnEl.classList.add('active');
 }
 
+function renderDiscountCodes() {
+  const codes = Array.isArray(SHOP_SETTINGS.discountCodes) ? SHOP_SETTINGS.discountCodes : [];
+  const list = document.getElementById('discountCodeList');
+  if(!codes.length) {
+    list.innerHTML = '<p style="text-align:center;color:#888;padding:18px;">ยังไม่มีรหัสส่วนลด เพิ่มโค้ดแรกได้ด้านบนค่ะ</p>';
+  } else {
+    list.innerHTML = codes.map((entry, index) => `
+      <div class="order-card" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+        <strong style="flex:1;min-width:130px;font-size:1.1rem;">${escapeHtml(entry.code)}</strong>
+        <label style="display:flex;align-items:center;gap:8px;margin:0;">ส่วนลด <input type="number" min="1" max="${entry.type === 'amount' ? '' : '100'}" step="1" value="${Number(entry.value ?? entry.percent)}" ${entry.used ? 'disabled' : ''} onchange="changeDiscountValue(${index},this.value)" style="width:90px;padding:8px;"> ${entry.type === 'amount' ? 'บาท' : '%'}</label>
+        <div style="display:flex;align-items:center;gap:6px;margin:0;letter-spacing:0;text-transform:none;"><input type="checkbox" aria-label="ใช้ส่วนลดเป็นเปอร์เซ็นต์" ${entry.type !== 'amount' ? 'checked' : ''} ${entry.used ? 'disabled' : ''} onchange="toggleSavedDiscountType(${index},this.checked)" style="width:auto;flex:0 0 auto;"> <span>ใช้เป็น %</span></div>
+        <span style="padding:5px 10px;border-radius:20px;background:${entry.used ? '#fce8e6' : '#e7f3e8'};color:${entry.used ? 'var(--red)' : 'var(--green)'};">${entry.used ? 'ใช้แล้ว' : 'ยังไม่ใช้'}</span>
+        ${entry.used ? '' : `<button class="btn btn-secondary btn-small" style="width:auto;margin:0" onclick="removeDiscountCode(${index})">ลบ</button>`}
+      </div>`).join('');
+  }
+  document.getElementById('discountCodeStatus').textContent = `มี ${codes.length} โค้ด · ใช้แล้ว ${codes.filter(c=>c.used).length} โค้ด`;
+}
+
+function toggleDiscountValueType() {
+  const isPercent = document.getElementById('newDiscountIsPercent').checked;
+  const input = document.getElementById('newDiscountValue');
+  document.getElementById('newDiscountValueLabel').textContent = isPercent ? 'ส่วนลด (%)' : 'ส่วนลด (บาท)';
+  input.max = isPercent ? '100' : '';
+  input.value = isPercent ? '10' : '30';
+}
+
+function addDiscountCode() {
+  const code = String(document.getElementById('newDiscountCode').value || '').trim().toUpperCase();
+  const isPercent = document.getElementById('newDiscountIsPercent').checked;
+  const value = Number(document.getElementById('newDiscountValue').value);
+  if(!/^[A-Z0-9_-]{2,40}$/.test(code)) return alert('โค้ดต้องมี 2–40 ตัวอักษร และใช้ได้เฉพาะ A–Z, 0–9, _ หรือ - ค่ะ');
+  if(!Number.isInteger(value) || value < 1 || (isPercent && value > 100)) return alert(isPercent ? 'เปอร์เซ็นต์ส่วนลดต้องเป็นจำนวนเต็ม 1–100 ค่ะ' : 'ส่วนลดแบบจำนวนเงินต้องเป็นจำนวนเต็มตั้งแต่ 1 บาทขึ้นไปค่ะ');
+  const codes = SHOP_SETTINGS.discountCodes || [];
+  if(codes.some(c=>String(c.code).toUpperCase()===code)) return alert('มีโค้ดนี้อยู่แล้วค่ะ');
+  SHOP_SETTINGS.discountCodes = [...codes, { code, type: isPercent ? 'percent' : 'amount', value, used: false }];
+  document.getElementById('newDiscountCode').value = '';
+  renderDiscountCodes();
+}
+
+function changeDiscountValue(index, value) {
+  const entry = SHOP_SETTINGS.discountCodes[index], amount = Number(value);
+  if(!Number.isInteger(amount) || amount < 1 || (entry.type !== 'amount' && amount > 100)) { alert(entry.type === 'amount' ? 'ส่วนลดแบบจำนวนเงินต้องเป็นจำนวนเต็มตั้งแต่ 1 บาทขึ้นไปค่ะ' : 'เปอร์เซ็นต์ส่วนลดต้องเป็นจำนวนเต็ม 1–100 ค่ะ'); renderDiscountCodes(); return; }
+  entry.value = amount;
+  if(entry.type !== 'amount') entry.type = 'percent';
+  delete entry.percent;
+}
+
+function toggleSavedDiscountType(index, isPercent) {
+  const entry = SHOP_SETTINGS.discountCodes[index];
+  if(!entry || entry.used) return;
+  entry.type = isPercent ? 'percent' : 'amount';
+  if(isPercent && Number(entry.value ?? entry.percent) > 100) entry.value = 10;
+  renderDiscountCodes();
+}
+
+function removeDiscountCode(index) {
+  const entry = SHOP_SETTINGS.discountCodes[index];
+  if(!entry || entry.used) return alert('รหัสที่ใช้แล้วไม่สามารถลบได้ค่ะ');
+  if(!confirm(`ลบรหัส ${entry.code} ใช่ไหมคะ?`)) return;
+  SHOP_SETTINGS.discountCodes.splice(index, 1);
+  renderDiscountCodes();
+}
+
+async function saveDiscountCodes() {
+  if(!adminLoggedIn) return;
+  const btn = document.getElementById('btnSaveDiscounts');
+  btn.disabled = true; btn.textContent = 'กำลังบันทึก...';
+  try {
+    const result = await postData({action:'saveDiscountCodes', revision:adminRevision, discountCodes:SHOP_SETTINGS.discountCodes || []});
+    adminRevision = result.revision;
+    SHOP_SETTINGS.discountCodes = result.discountCodes || SHOP_SETTINGS.discountCodes || [];
+    renderDiscountCodes();
+    alert('บันทึกรหัสส่วนลดเรียบร้อยแล้วค่ะ');
+  } catch(error) { alert(error.message); }
+  finally { btn.disabled = false; btn.textContent = 'บันทึกรหัสส่วนลด'; }
+}
+
 function loadAdminData() {
   document.getElementById('adminOrdersList').innerHTML = "กำลังโหลดข้อมูล...";
   postData({action:'getAdminData'})
@@ -791,6 +904,7 @@ function loadAdminData() {
       document.getElementById('setShopName').value = SHOP_SETTINGS.shopName;
       document.getElementById('setShopDesc').value = SHOP_SETTINGS.shopDesc;
       document.getElementById('setThemeColor').value = SHOP_SETTINGS.themeColor || "#c8873b";
+      renderDiscountCodes();
       
       const savedBg = SHOP_SETTINGS.bgImage || "";
       document.getElementById('setBgImage').value = savedBg;
@@ -965,7 +1079,7 @@ function saveAdminSettings() {
 
   const newSettings = {
     ...SHOP_SETTINGS,
-    shippingFee: 50, shippingFeeEms: 90,
+    shippingFee: 70, shippingFeeEms: 70,
     isOpen: document.getElementById('setIsOpen').value === "true",
     isCookieOpen: document.getElementById('setIsCookieOpen').value === "true",
     shopName: document.getElementById('setShopName').value,

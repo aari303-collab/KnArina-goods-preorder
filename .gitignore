@@ -1,0 +1,29 @@
+# Secrets and machine-specific environment files
+.env
+.env.*
+!.env.example
+*.local
+
+# Keep project guidance and the separately deployed Apps Script out of Git
+AGENTS.md
+/.agents/skills/arina-shop/SKILL.md
+/Code.gs
+
+# Google Apps Script / clasp local credentials and project mapping
+.clasprc.json
+.clasp.json
+
+# Editor and operating-system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Local logs and temporary output
+*.log
+*.tmp
+*.bak
+coverage/
+dist/
+build/
