@@ -143,6 +143,60 @@ footer a { color:var(--dark); text-decoration:none; cursor:pointer; font-weight:
   transform: scale(1.1);
 }
 .img-preview { width:100%; max-height:100px; object-fit:contain; border-radius:8px; }
+.cat-row { background:#fff; border:1.5px solid var(--light); border-radius:12px; padding:12px; margin-bottom:10px; display:grid; grid-template-columns:64px 1fr 1fr auto; gap:8px; align-items:center; }
+.cat-row select { padding:10px; }
+.cat-row .cat-del { width:auto; margin:0; }
+@media (max-width:620px) { .cat-row { grid-template-columns:64px 1fr; } .cat-row .cat-desc, .cat-row .cat-kind, .cat-row .cat-del { grid-column:1 / -1; } }
+
+/* --- Toggle Switch --- */
+.toggle-wrap { display:inline-flex; align-items:center; gap:8px; cursor:pointer; user-select:none; font-size:0.9rem; color:var(--mid); }
+.toggle-switch { position:relative; display:inline-block; width:44px; height:24px; flex-shrink:0; }
+.toggle-switch input { opacity:0; width:0; height:0; }
+.toggle-slider { position:absolute; inset:0; background:#d5cbc0; border-radius:999px; transition:0.22s; }
+.toggle-slider:before { content:""; position:absolute; height:18px; width:18px; left:3px; top:3px; background:#fff; border-radius:50%; transition:0.22s; box-shadow:0 1px 3px rgba(0,0,0,0.2); }
+.toggle-switch input:checked + .toggle-slider { background:var(--green); }
+.toggle-switch input:checked + .toggle-slider:before { transform:translateX(20px); }
+
+/* --- Redesigned Admin Product Card --- */
+.prod-card { background:#fff; border:1.5px solid var(--light); border-radius:16px; padding:16px; margin-bottom:14px; transition:0.2s; }
+.prod-card.is-hidden { opacity:0.62; background:#faf7f2; border-style:dashed; }
+.prod-head { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; padding-bottom:12px; margin-bottom:12px; border-bottom:1px solid var(--light); }
+.prod-head-left { display:flex; align-items:center; gap:10px; min-width:0; flex:1; }
+.prod-thumb { width:54px; height:54px; border-radius:10px; object-fit:cover; background:var(--warm); border:1px solid var(--light); flex-shrink:0; cursor:pointer; }
+.prod-head-actions { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.prod-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.prod-grid .full { grid-column:1 / -1; }
+.prod-grid label { display:block; font-size:0.88rem; color:var(--mid); margin-bottom:4px; }
+.prod-grid input[type="text"], .prod-grid input[type="number"], .prod-grid select { padding:9px 10px; font-size:0.95rem; }
+.btn-opt-open { background:#fffbf5; color:var(--cookie); border:1.5px solid var(--cookie); padding:7px 12px; border-radius:10px; cursor:pointer; font-family:'Itim', cursive; font-size:0.92rem; transition:0.2s; }
+.btn-opt-open:hover { background:var(--cookie); color:#fff; }
+.btn-danger-soft { background:#fff5f5; color:var(--red); border:1.5px solid #f0c2bc; padding:7px 10px; border-radius:10px; cursor:pointer; font-family:'Itim', cursive; font-size:0.9rem; }
+.btn-danger-soft:hover { background:var(--red); color:#fff; border-color:var(--red); }
+
+/* --- Right-Side Slide-Over Drawer for Product Options --- */
+.drawer-backdrop { position:fixed; inset:0; background:rgba(0,0,0,0.45); backdrop-filter:blur(2px); z-index:2000; opacity:0; pointer-events:none; transition:opacity 0.25s ease; }
+.drawer-backdrop.open { opacity:1; pointer-events:auto; }
+.drawer-panel { position:fixed; top:0; right:0; width:min(520px, 100vw); height:100vh; background:var(--cream); z-index:2001; box-shadow:-8px 0 30px rgba(0,0,0,0.18); display:flex; flex-direction:column; transform:translateX(100%); transition:transform 0.28s cubic-bezier(.22,1,.36,1); }
+.drawer-panel.open { transform:translateX(0); }
+.drawer-header { padding:18px 20px; background:#fff; border-bottom:1.5px solid var(--light); display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.drawer-header h3 { font-size:1.25rem; color:var(--dark); margin:0; }
+.drawer-close { width:36px; height:36px; border-radius:50%; border:1.5px solid var(--light); background:#fff; color:var(--mid); font-size:1.2rem; cursor:pointer; flex-shrink:0; }
+.drawer-close:hover { border-color:var(--cookie); color:var(--cookie); }
+.drawer-body { flex:1; overflow-y:auto; padding:18px 20px; }
+.drawer-footer { padding:14px 20px; background:#fff; border-top:1.5px solid var(--light); display:flex; gap:10px; }
+.opt-card { background:#fff; border:1.5px solid var(--light); border-radius:14px; padding:14px; margin-bottom:12px; transition:0.2s; }
+.opt-card.is-hidden { opacity:0.6; background:#faf7f2; border-style:dashed; }
+.opt-card-top { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; flex-wrap:wrap; }
+.opt-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.opt-grid .full { grid-column:1 / -1; }
+.opt-grid label { display:block; font-size:0.86rem; color:var(--mid); margin-bottom:4px; }
+.opt-grid input[type="text"], .opt-grid input[type="number"] { padding:8px 10px; font-size:0.95rem; }
+.opt-img-row { display:grid; grid-template-columns:64px 1fr; gap:10px; align-items:center; }
+.opt-thumb { width:64px; height:64px; border-radius:10px; object-fit:cover; background:var(--warm); border:1px solid var(--light); cursor:pointer; }
+.store-opt-thumb { width:44px; height:44px; border-radius:8px; object-fit:cover; background:var(--warm); border:1px solid var(--light); flex-shrink:0; cursor:pointer; }
+@media (max-width:520px) {
+  .prod-grid, .opt-grid { grid-template-columns:1fr; }
+}
 .edit-menu-row > div { min-width:0; }
 @media (max-width:520px) {
   .edit-menu-row { grid-template-columns:1fr; }
@@ -155,6 +209,24 @@ footer a { color:var(--dark); text-decoration:none; cursor:pointer; font-weight:
 </style>
 </head>
 <body>
+
+<div id="optionDrawerBackdrop" class="drawer-backdrop" onclick="closeOptionDrawer()"></div>
+<aside id="optionDrawer" class="drawer-panel" aria-hidden="true">
+  <div class="drawer-header">
+    <div style="min-width:0;">
+      <h3 id="optionDrawerTitle">จัดการตัวเลือกสินค้า</h3>
+      <div id="optionDrawerSubtitle" style="font-size:0.88rem; color:var(--mid); margin-top:2px;">เพิ่ม/แก้ไขตัวเลือก ราคา สต็อก รูปภาพ และเปิด-ปิดการแสดงผล</div>
+    </div>
+    <button type="button" class="drawer-close" onclick="closeOptionDrawer()" aria-label="ปิด">✕</button>
+  </div>
+  <div class="drawer-body">
+    <div id="optionDrawerList"></div>
+    <button type="button" class="btn btn-secondary" style="margin-top:4px; border-style:dashed;" onclick="addOptionInDrawer()">+ เพิ่มตัวเลือกสินค้า</button>
+  </div>
+  <div class="drawer-footer">
+    <button type="button" class="btn btn-primary" style="margin:0;" onclick="closeOptionDrawer()">เสร็จสิ้น ✓</button>
+  </div>
+</aside>
 
 <div id="imageModal" class="image-modal" onclick="closeImageModal()">
   <span class="close-modal">&times;</span>
@@ -173,27 +245,7 @@ footer a { color:var(--dark); text-decoration:none; cursor:pointer; font-weight:
   </div>
   <div id="closedBanner">⛔ ขออภัยค่ะ ตอนนี้ร้านปิดรับออเดอร์ชั่วคราว</div>
   
-  <div id="selectModesArea" class="mode-btn-container">
-    <div class="mode-card" id="btnModeCookie" onclick="selectMode('cookie')">
-      <div class="mode-icon">🍪</div>
-      <div class="mode-title">สั่งซื้อ Homemade คุกกี้</div>
-      <div style="font-size:0.9rem; color:var(--mid); margin-top:5px;">เปิดรับ 29 พ.ย. – 20 ธ.ค. 2026</div>
-    </div>
-    <div class="mode-card" id="btnModeMerch" onclick="selectMode('merch')">
-      <div class="mode-icon">✨</div>
-      <div class="mode-title">สั่งสินค้า / เซ็ตสินค้า</div>
-      <div style="font-size:0.9rem; color:var(--mid); margin-top:5px;">สินค้ามีสต็อกและพรีออเดอร์</div>
-    </div>
-    <div class="mode-card" id="btnModeCharity" onclick="selectMode('charity')">
-      <div class="mode-icon">💝</div><div class="mode-title">Charity Set</div>
-      <div style="font-size:0.9rem; color:var(--mid); margin-top:5px;">รายได้ 20 % นำไปบริจาคให้สถานรับเลี้ยงเด็กกำพร้าค่ะ</div>
-    </div>
-    <div class="mode-card" id="btnModeDigital" onclick="selectMode('digital')">
-      <div class="mode-icon">💻</div>
-      <div class="mode-title">Digital Product</div>
-      <div style="font-size:0.9rem; color:var(--mid); margin-top:5px;">ส่งทางอีเมล ไม่มีค่าจัดส่ง</div>
-    </div>
-  </div>
+  <div id="selectModesArea" class="mode-btn-container"></div>
 </div>
 
 <div id="orderPage" class="page container">
@@ -317,12 +369,7 @@ footer a { color:var(--dark); text-decoration:none; cursor:pointer; font-weight:
   </div>
 
   <div id="tabOrders" class="admin-tab-content">
-    <div class="sub-nav">
-      <button class="sub-nav-btn active" id="btnViewCookie" onclick="renderAdminOrders('cookie')">🍪 ออเดอร์ขนม</button>
-      <button class="sub-nav-btn" id="btnViewMerch" onclick="renderAdminOrders('merch')">✨ ออเดอร์สินค้า</button>
-      <button class="sub-nav-btn" id="btnViewCharity" onclick="renderAdminOrders('charity')">💝 ออเดอร์ Charity Set</button>
-      <button class="sub-nav-btn" id="btnViewDigital" onclick="renderAdminOrders('digital')">💻 ออเดอร์ Digital</button>
-    </div>
+    <div class="sub-nav" id="adminOrderNav"></div>
     <button class="btn btn-secondary" style="margin-bottom:15px;" onclick="loadAdminData()">Refresh Orders ↻</button>
     <div id="adminOrdersList"></div>
   </div>
@@ -352,21 +399,11 @@ footer a { color:var(--dark); text-decoration:none; cursor:pointer; font-weight:
     </div>
     
     <div class="form-section">
-      <div class="section-label" style="display:flex; justify-content:space-between; align-items:center;">🍪 เมนูขนม/คุกกี้ <button class="btn btn-secondary btn-small" style="width:auto; margin:0;" onclick="addMenuItem('cookie')">+ เพิ่มขนม</button></div>
-      <div id="menuEditorList_cookie"></div>
+      <div class="section-label" style="display:flex; justify-content:space-between; align-items:center;">🗂️ หมวดออเดอร์ (แสดงเป็นปุ่มหน้าร้าน) <button class="btn btn-secondary btn-small" style="width:auto; margin:0;" onclick="addCategory()">+ เพิ่มหมวดออเดอร์</button></div>
+      <p style="color:var(--mid); margin-bottom:14px; font-size:.95rem;">เพิ่ม/แก้ไข/ลบหมวดได้เอง แล้วกด “Save All Settings &amp; Menu” หมวดจะขึ้นเป็นปุ่มให้ลูกค้าเลือกที่หน้าแรก · การลบหมวดจะซ่อนจากหน้าร้านเท่านั้น ข้อมูลออเดอร์เดิมใน Google Sheet ยังอยู่ครบ</p>
+      <div id="categoryEditorList"></div>
     </div>
-    <div class="form-section">
-      <div class="section-label" style="display:flex; justify-content:space-between; align-items:center;">✨ สินค้า / เซ็ตสินค้า <button class="btn btn-secondary btn-small" style="width:auto; margin:0;" onclick="addMenuItem('merch')">+ เพิ่มสินค้า</button></div>
-      <div id="menuEditorList_merch"></div>
-    </div>
-    <div class="form-section">
-      <div class="section-label" style="display:flex; justify-content:space-between; align-items:center;">💻 Digital Product <button class="btn btn-secondary btn-small" style="width:auto; margin:0;" onclick="addMenuItem('digital')">+ เพิ่มสินค้า Digital</button></div>
-      <div id="menuEditorList_digital"></div>
-    </div>
-    <div class="form-section">
-      <div class="section-label" style="display:flex;justify-content:space-between;align-items:center;">💝 Charity Set <button class="btn btn-secondary btn-small" style="width:auto;margin:0;" onclick="addMenuItem('charity')">+ เพิ่ม Charity Set</button></div>
-      <div id="menuEditorList_charity"></div>
-    </div>
+    <div id="menuEditors"></div>
     <button class="btn btn-primary" id="btnSaveAdmin" onclick="saveAdminSettings()">Save All Settings & Menu</button>
   </div>
 
@@ -395,20 +432,19 @@ const API_URL = "https://script.google.com/macros/s/AKfycbz44Wha9KmlNzo41i52sAo7
 // ════════════════════════════════════════════════════════════
 
 let SHOP_SETTINGS = {};
-let MENU = [];      
-let MERCH_MENU = []; 
-let DIGITAL_MENU = [];
-let CHARITY_MENU = [];
-let ORDERS = [];    
-let MERCH_ORDERS = []; 
-let DIGITAL_ORDERS = [];
-let CHARITY_ORDERS = [];
-
-let cartCookie = {};
-let cartMerch = {};
-let cartDigital = {};
-let cartCharity = {};
+const DEFAULT_CATEGORIES = [
+  { id:'cookie', name:'สั่งซื้อ Homemade คุกกี้', icon:'🍪', desc:'เปิดรับ 29 พ.ย. – 20 ธ.ค. 2026', kind:'physical' },
+  { id:'merch', name:'สั่งสินค้า / เซ็ตสินค้า', icon:'✨', desc:'สินค้ามีสต็อกและพรีออเดอร์', kind:'physical' },
+  { id:'charity', name:'Charity Set', icon:'💝', desc:'รายได้ 20 % นำไปบริจาคให้สถานรับเลี้ยงเด็กกำพร้าค่ะ', kind:'physical' },
+  { id:'digital', name:'Digital Product', icon:'💻', desc:'ส่งทางอีเมล ไม่มีค่าจัดส่ง', kind:'digital' }
+];
+const BUILTIN_IDS = ['cookie','merch','charity','digital'];
+let CATEGORIES = DEFAULT_CATEGORIES.map(c => ({...c}));
+let MENUS = {};          // categoryId -> products
+let ORDERS_BY_CAT = {};  // categoryId -> orders (admin only)
+let CARTS = {};          // categoryId -> { productKey: qty }
 let currentMode = "cookie"; 
+let currentAdminOrderType = null;
 let currentOrder = null;
 let adminLoggedIn = false;
 let adminToken = "";
@@ -423,13 +459,47 @@ function canOrder(mode) { return SHOP_SETTINGS.isOpen !== false && (mode !== 'co
 function isPreorder(item) { return item?.saleType === 'preorder'; }
 function stockOf(item) { const n=Number(item?.stock); return item?.stock !== '' && item?.stock != null && Number.isSafeInteger(n) && n >= 0 ? n : 0; }
 function cartCount(cart,id) { return Object.entries(cart).reduce((sum,[key,qty]) => sum + (key.split('|')[0] === String(id) ? qty : 0), 0); }
-function modeCart(mode) { return mode === 'cookie' ? cartCookie : mode === 'merch' ? cartMerch : mode === 'charity' ? cartCharity : cartDigital; }
-function modeMenu(mode) { return mode === 'cookie' ? MENU : mode === 'merch' ? MERCH_MENU : mode === 'charity' ? CHARITY_MENU : DIGITAL_MENU; }
-function modeHasStock(mode) { return mode === 'merch' || mode === 'digital' || mode === 'charity'; }
-function allowAdd(id,delta=1) {
+function modeCart(mode) { return CARTS[mode] || (CARTS[mode] = {}); }
+function modeMenu(mode) { return MENUS[mode] || (MENUS[mode] = []); }
+function modeHasStock(mode) { return mode !== 'cookie'; }
+function categoryOf(mode) { return CATEGORIES.find(c => c.id === mode) || null; }
+function isDigitalMode(mode) { return categoryOf(mode)?.kind === 'digital'; }
+function resetCarts() { CARTS = {}; }
+function getProductOptions(item) {
+  if(!item) return [];
+  if(Array.isArray(item.options)) return item.options;
+  if(item.sizes) return parseSizes(item.sizes).map((s, i) => ({ id:'opt_'+i, name:s.name, price:s.price, stock:null, image:'', visible:true }));
+  return [];
+}
+// Accepts the new {categories, menus} response and the older per-category keys.
+function applyShopData(data) {
+  SHOP_SETTINGS = data.settings || {};
+  CATEGORIES = Array.isArray(data.categories) ? data.categories : Array.isArray(SHOP_SETTINGS.categories) ? SHOP_SETTINGS.categories : DEFAULT_CATEGORIES.map(c => ({...c}));
+  const legacy = { cookie:data.menu, merch:data.merchMenu, charity:data.charityMenu, digital:data.digitalMenu };
+  MENUS = {};
+  CATEGORIES.forEach(c => {
+    const raw = (data.menus && data.menus[c.id]) || legacy[c.id] || [];
+    MENUS[c.id] = raw.map(m => ({ ...m, visible: m.visible !== false && m.visible !== 'false', options: getProductOptions(m).map((o, i) => ({ id: o.id || ('opt_'+i), name: String(o.name || ''), price: Number(o.price || 0), stock: o.stock === '' || o.stock == null ? null : Number(o.stock), image: o.image || '', visible: o.visible !== false && o.visible !== 'false' })) }));
+  });
+}
+function allowAdd(id,delta=1,sizeName='') {
   if(!canOrder(currentMode)) { alert('ขณะนี้ปิดรับออเดอร์หมวดนี้ค่ะ รอบนี้เปิด 29 พ.ย. – 20 ธ.ค. 2026'); return false; }
   const item = modeMenu(currentMode).find(m => String(m.id)===String(id));
-  if(modeHasStock(currentMode) && !isPreorder(item) && cartCount(modeCart(currentMode),id)+delta > stockOf(item)) { alert('จำนวนสินค้าเกินสต็อกที่เหลือค่ะ'); return false; }
+  if(!item || item.visible === false) { alert('สินค้านี้ปิดการแสดงผลแล้วค่ะ'); return false; }
+  const cart = modeCart(currentMode);
+  if(sizeName) {
+    const opt = getProductOptions(item).find(o => o.name === sizeName);
+    if(!opt || opt.visible === false) { alert('ตัวเลือกสินค้านี้ปิดการขายแล้วค่ะ'); return false; }
+    if(modeHasStock(currentMode) && !isPreorder(item)) {
+      if(opt.stock != null) {
+        if((cart[`${id}|${sizeName}`] || 0) + delta > stockOf(opt)) { alert('จำนวนสินค้าของตัวเลือกนี้เกินสต็อกที่เหลือค่ะ'); return false; }
+        return true;
+      }
+      if(cartCount(cart,id)+delta > stockOf(item)) { alert('จำนวนสินค้าเกินสต็อกที่เหลือค่ะ'); return false; }
+    }
+    return true;
+  }
+  if(modeHasStock(currentMode) && !isPreorder(item) && cartCount(cart,id)+delta > stockOf(item)) { alert('จำนวนสินค้าเกินสต็อกที่เหลือค่ะ'); return false; }
   return true;
 }
 function validateCart() {
@@ -440,8 +510,22 @@ function validateCart() {
   for(const [key,qty] of Object.entries(cart)) {
     const [id,size] = key.split('|');
     const item=menu.find(m => String(m.id)===id);
-    if(!item || !Number.isSafeInteger(qty) || qty <= 0 || (size && !parseSizes(item.sizes).some(s=>s.name===size)) || (modeHasStock(currentMode) && !isPreorder(item) && cartCount(cart,id)>stockOf(item))) {
+    if(!item || item.visible === false || !Number.isSafeInteger(qty) || qty <= 0) {
       alert('รายการสินค้าหรือสต็อกเปลี่ยนแปลง กรุณาเลือกสินค้าใหม่ค่ะ'); return false;
+    }
+    const opts = getProductOptions(item);
+    if(size) {
+      const opt = opts.find(o => o.name === size);
+      if(!opt || opt.visible === false) { alert('ตัวเลือกสินค้าเปลี่ยนแปลงหรือปิดการขายแล้ว กรุณาเลือกใหม่ค่ะ'); return false; }
+      if(modeHasStock(currentMode) && !isPreorder(item)) {
+        if(opt.stock != null ? qty > stockOf(opt) : cartCount(cart,id) > stockOf(item)) {
+          alert('จำนวนสินค้าเกินสต็อกที่เหลือ กรุณาเลือกใหม่ค่ะ'); return false;
+        }
+      }
+    } else {
+      if(opts.length > 0 || (modeHasStock(currentMode) && !isPreorder(item) && cartCount(cart,id) > stockOf(item))) {
+        alert('รายการสินค้าหรือสต็อกเปลี่ยนแปลง กรุณาเลือกสินค้าใหม่ค่ะ'); return false;
+      }
     }
   }
   return true;
@@ -484,11 +568,7 @@ window.onload = () => {
   fetch(`${API_URL}?action=getShopData`)
     .then(res => res.json())
     .then(data => {
-      SHOP_SETTINGS = data.settings;
-      MENU = data.menu;
-      MERCH_MENU = data.merchMenu || [];
-      DIGITAL_MENU = data.digitalMenu || [];
-      CHARITY_MENU = data.charityMenu || [];
+      applyShopData(data);
       applyShopSettings();
       document.getElementById('loadingScreen').style.display = 'none';
       if(location.hash === '#admin') routeAdmin(); else showPage('selectPage');
@@ -511,54 +591,74 @@ function applyShopSettings() {
   if (SHOP_SETTINGS.isOpen) {
     document.getElementById('closedBanner').style.display = 'none';
     document.getElementById('selectModesArea').style.display = 'flex';
-    
-    const btnCookie = document.getElementById('btnModeCookie');
-    if(!canOrder('cookie')) {
-      btnCookie.style.opacity = '0.5';
-      btnCookie.style.pointerEvents = 'none';
-      btnCookie.querySelector('.mode-title').innerHTML = "สั่งขนม / คุกกี้<br><span style='font-size:1rem; color:var(--red);'>(เปิด 29 พ.ย. – 20 ธ.ค. 2026)</span>";
-    } else {
-      btnCookie.style.opacity = '1';
-      btnCookie.style.pointerEvents = 'auto';
-      btnCookie.querySelector('.mode-title').innerHTML = "สั่งขนม / คุกกี้";
-    }
+    renderModeCards();
   } else {
     document.getElementById('closedBanner').style.display = 'block';
     document.getElementById('selectModesArea').style.display = 'none';
   }
 }
 
+function renderModeCards() {
+  const area = document.getElementById('selectModesArea');
+  if(!CATEGORIES.length) { area.innerHTML = '<p style="text-align:center;color:var(--mid);">ยังไม่มีหมวดสินค้าเปิดขายค่ะ</p>'; return; }
+  area.innerHTML = CATEGORIES.map(c => {
+    const open = canOrder(c.id);
+    const closedNote = !open && c.id === 'cookie' ? "<br><span style='font-size:1rem; color:var(--red);'>(เปิด 29 พ.ย. – 20 ธ.ค. 2026)</span>" : '';
+    return `<div class="mode-card" style="${open ? '' : 'opacity:.5;pointer-events:none;'}" onclick="selectMode('${c.id}')">
+      <div class="mode-icon">${escapeHtml(c.icon || '🛍️')}</div>
+      <div class="mode-title">${escapeHtml(c.name)}${closedNote}</div>
+      ${c.desc ? `<div style="font-size:0.9rem; color:var(--mid); margin-top:5px; white-space:pre-wrap;">${escapeHtml(c.desc)}</div>` : ''}
+    </div>`;
+  }).join('');
+}
+
 function selectMode(mode) {
+  const cat = categoryOf(mode);
+  if(!cat) return alert('ไม่พบหมวดนี้ กรุณารีเฟรชหน้าเว็บค่ะ');
   if(!canOrder(mode)) return alert('ขณะนี้ปิดรับออเดอร์หมวดนี้ค่ะ');
   currentMode = mode;
-  document.getElementById('modeTitle').innerHTML = mode === 'cookie' ? "สั่งขนม / คุกกี้ 🍪" : mode === 'merch' ? "สั่งสินค้า / เซ็ตสินค้า ✨" : mode === 'charity' ? "Charity Set 💝" : "Digital Product 💻";
+  document.getElementById('modeTitle').textContent = `${cat.name} ${cat.icon || ''}`.trim();
   renderMenu();
   showPage('orderPage');
 }
 
 function renderMenu() {
-  const targetMenu = modeMenu(currentMode);
+  const targetMenu = modeMenu(currentMode).filter(m => m.visible !== false);
   const targetCart = modeCart(currentMode);
-  const modeIcon = currentMode === 'cookie' ? '🍪' : currentMode === 'merch' ? '✨' : currentMode === 'charity' ? '💝' : '💻';
+  const modeIcon = escapeHtml(categoryOf(currentMode)?.icon || '🛍️');
 
-  document.getElementById('menuList').innerHTML = targetMenu.map(m => {
-    const sizes = parseSizes(m.sizes);
-    const imgHtml = m.image ? `<img src="${m.image}" class="item-img" onclick="event.stopPropagation(); openImageModal('${m.image}')">` : `<div class="item-img">${modeIcon}</div>`;
+  const html = targetMenu.map(m => {
+    const allOpts = getProductOptions(m);
+    const visibleOpts = allOpts.filter(o => o.visible !== false);
+    if (allOpts.length > 0 && visibleOpts.length === 0) return '';
+    const imgHtml = m.image ? `<img src="${escapeHtml(m.image)}" class="item-img" onclick="event.stopPropagation(); openImageModal(this.src)">` : `<div class="item-img">${modeIcon}</div>`;
 
-    if (sizes.length > 0) {
-        let sizesHtml = sizes.map(sz => {
-            let cartKey = `${m.id}|${sz.name}`;
-            let isSelected = !!targetCart[cartKey];
+    if (visibleOpts.length > 0) {
+        const hasPerOptStock = modeHasStock(currentMode) && !isPreorder(m) && visibleOpts.some(o => o.stock != null);
+        let sizesHtml = visibleOpts.map(opt => {
+            const cartKey = `${m.id}|${opt.name}`;
+            const isSelected = !!targetCart[cartKey];
+            const optStock = opt.stock != null ? stockOf(opt) : stockOf(m);
+            const soldOut = modeHasStock(currentMode) && !isPreorder(m) && optStock <= 0;
+            const optStockText = modeHasStock(currentMode)
+              ? (isPreorder(m) ? '<span style="font-size:0.85rem;color:var(--green);">พรีออเดอร์</span>' : `<span style="font-size:0.85rem;color:${soldOut ? 'var(--red)' : 'var(--green)'};">${soldOut ? 'สินค้าหมด' : 'เหลือ ' + optStock + ' ชิ้น'}</span>`)
+              : '';
+            const optImgHtml = opt.image ? `<img src="${escapeHtml(opt.image)}" class="store-opt-thumb" onclick="event.stopPropagation(); openImageModal(this.src)">` : '';
+            const safeName = escapeHtml(opt.name).replace(/'/g, '&#39;');
             return `
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px; padding:10px; border:1px dashed var(--light); border-radius:10px; background:${isSelected ? '#fffbf5' : '#fff'}; transition:0.2s;">
-                <label style="display:flex; align-items:center; gap:10px; cursor:pointer; flex:1; margin:0;">
-                    <input type="checkbox" ${isSelected ? 'checked' : ''} onchange="toggleSizeItem('${m.id}', '${sz.name}')" style="accent-color:var(--cookie); transform:scale(1.3);">
-                    <span style="font-size:1.05rem;">${sz.name} <strong style="color:var(--cookie); margin-left:5px;">฿${sz.price}</strong></span>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:8px; padding:10px; border:1px dashed var(--light); border-radius:10px; background:${isSelected ? '#fffbf5' : '#fff'}; opacity:${soldOut && !isSelected ? '0.6' : '1'}; transition:0.2s;">
+                <label style="display:flex; align-items:center; gap:10px; cursor:${soldOut && !isSelected ? 'not-allowed' : 'pointer'}; flex:1; margin:0; min-width:0;">
+                    <input type="checkbox" ${isSelected ? 'checked' : ''} ${soldOut && !isSelected ? 'disabled' : ''} data-pid="${escapeHtml(m.id)}" data-opt="${safeName}" onchange="toggleSizeItem(this.dataset.pid, this.dataset.opt)" style="accent-color:var(--cookie); transform:scale(1.3); flex-shrink:0;">
+                    ${optImgHtml}
+                    <span style="font-size:1rem; min-width:0;">
+                      <div>${escapeHtml(opt.name)} <strong style="color:var(--cookie); margin-left:4px;">฿${Number(opt.price).toLocaleString()}</strong></div>
+                      ${optStockText}
+                    </span>
                 </label>
-                <div class="qty-wrap" style="${isSelected ? 'display:flex;' : 'display:none;'} margin-top:0;">
-                    <div class="qbtn" onclick="changeSizeQty('${m.id}', '${sz.name}', -1)">-</div>
+                <div class="qty-wrap" style="${isSelected ? 'display:flex;' : 'display:none;'} margin-top:0; flex-shrink:0;">
+                    <div class="qbtn" data-pid="${escapeHtml(m.id)}" data-opt="${safeName}" onclick="changeSizeQty(this.dataset.pid, this.dataset.opt, -1)">-</div>
                     <div class="qnum">${targetCart[cartKey] || 1}</div>
-                    <div class="qbtn" onclick="changeSizeQty('${m.id}', '${sz.name}', 1)">+</div>
+                    <div class="qbtn" data-pid="${escapeHtml(m.id)}" data-opt="${safeName}" onclick="changeSizeQty(this.dataset.pid, this.dataset.opt, 1)">+</div>
                 </div>
             </div>`;
         }).join('');
@@ -568,7 +668,7 @@ function renderMenu() {
           <div style="display:flex; gap:14px; align-items:center;">
               ${imgHtml}
               <div class="item-info">
-                <strong>${escapeHtml(m.name)}</strong><span>${escapeHtml(m.desc)}</span>${modeHasStock(currentMode) ? '<span style="color:var(--green);font-weight:bold;">' + (isPreorder(m) ? 'พรีออเดอร์ — ไม่จำกัดจำนวน' : stockOf(m) > 0 ? 'เหลือในคลัง ' + stockOf(m) + ' ชิ้น' : 'สินค้าหมด / ยังไม่เปิดสต็อก') + '</span>' : ''}
+                <strong>${escapeHtml(m.name)}</strong><span>${escapeHtml(m.desc)}</span>${modeHasStock(currentMode) && !hasPerOptStock ? '<span style="color:var(--green);font-weight:bold;">' + (isPreorder(m) ? 'พรีออเดอร์ — ไม่จำกัดจำนวน' : stockOf(m) > 0 ? 'เหลือในคลัง ' + stockOf(m) + ' ชิ้น' : 'สินค้าหมด / ยังไม่เปิดสต็อก') + '</span>' : ''}
               </div>
           </div>
           <div style="margin-top:5px;">${sizesHtml}</div>
@@ -586,15 +686,16 @@ function renderMenu() {
               <div class="qbtn" onclick="changeQty('${m.id}',1)">+</div>
             </div>
           </div>
-          <div class="item-price">฿${m.price}</div>
+          <div class="item-price">฿${Number(m.price).toLocaleString()}</div>
         </div>`;
     }
   }).join('');
+  document.getElementById('menuList').innerHTML = html || '<p style="text-align:center;color:var(--mid);padding:20px;">ยังไม่มีสินค้าที่เปิดขายในหมวดนี้ค่ะ</p>';
 }
 
 function toggleSizeItem(id, sizeName) {
     const targetCart = modeCart(currentMode);
-    if(!targetCart[`${id}|${sizeName}`] && !allowAdd(id)) return;
+    if(!targetCart[`${id}|${sizeName}`] && !allowAdd(id, 1, sizeName)) { renderMenu(); return; }
     const cartKey = `${id}|${sizeName}`;
     if (targetCart[cartKey]) delete targetCart[cartKey];
     else targetCart[cartKey] = 1;
@@ -602,7 +703,7 @@ function toggleSizeItem(id, sizeName) {
 }
 
 function changeSizeQty(id, sizeName, delta) {
-    if(delta > 0 && !allowAdd(id,delta)) return;
+    if(delta > 0 && !allowAdd(id, delta, sizeName)) return;
     const targetCart = modeCart(currentMode);
     const cartKey = `${id}|${sizeName}`;
     if (!targetCart[cartKey]) {
@@ -638,7 +739,7 @@ function goToShipping() {
   if(!validateCart()) return;
   const targetCart = modeCart(currentMode);
   if (Object.keys(targetCart).length === 0) return alert('กรุณาเลือกสินค้าอย่างน้อย 1 ชิ้นค่ะ ✨');
-  const isDigital = currentMode === 'digital';
+  const isDigital = isDigitalMode(currentMode);
   if(currentMode === 'cookie') { document.querySelector('input[name="delivMethod"][value="ems"]').checked = true; document.getElementById('label-standard').style.display='none'; }
   else document.getElementById('label-standard').style.display='flex';
   document.getElementById('deliveryMethodField').style.display = isDigital ? 'none' : 'block';
@@ -660,7 +761,7 @@ function goToReview() {
   const emailField = document.getElementById('femail');
   const email = emailField.value.trim();
   const notes = document.getElementById('fnotes').value.trim();
-  const isDigital = currentMode === 'digital';
+  const isDigital = isDigitalMode(currentMode);
   const delivMethod = isDigital ? null : document.querySelector('input[name="delivMethod"]:checked').value;
   let address = "";
 
@@ -677,12 +778,12 @@ function goToReview() {
   const items = Object.entries(targetCart).map(([cartKey, qty]) => {
     if (cartKey.includes('|')) {
         const [baseId, sizeName] = cartKey.split('|');
-        const m = targetMenu.find(x => x.id === baseId);
-        const sizeObj = parseSizes(m.sizes).find(s => s.name === sizeName);
-        const price = sizeObj ? sizeObj.price : m.price;
+        const m = targetMenu.find(x => String(x.id) === String(baseId));
+        const optObj = getProductOptions(m).find(s => s.name === sizeName);
+        const price = optObj ? optObj.price : m.price;
         return { name: `${m.name} (${sizeName})`, qty: qty, price: price, subtotal: price * qty };
     } else {
-        const m = targetMenu.find(x => x.id === cartKey);
+        const m = targetMenu.find(x => String(x.id) === String(cartKey));
         return { name: m.name, qty: qty, price: m.price, subtotal: m.price * qty };
     }
   });
@@ -706,7 +807,12 @@ function goToReview() {
     time: new Date().toLocaleString('th-TH'),
     name, phone, email, address: isDigital ? '' : `[${SHIPPING[delivMethod].label}] ${address}`, notes,
     shippingMethod: isDigital ? '' : delivMethod, shippingFee: shipping,
-    lineItems: Object.entries(targetCart).map(([key, qty]) => ({ productId: key.split('|')[0], size: key.split('|')[1] || '', qty })), discountCode: discountEntry ? code : '',
+    lineItems: Object.entries(targetCart).map(([key, qty]) => {
+      const [productId, size] = key.split('|');
+      const m = targetMenu.find(x => String(x.id) === String(productId));
+      const opt = size ? getProductOptions(m).find(o => o.name === size) : null;
+      return { productId, size: size || '', optionId: opt?.id || '', qty };
+    }), discountCode: discountEntry ? code : '',
     items: itemsForDb, total: grandTotal 
   };
 
@@ -756,7 +862,8 @@ async function confirmOrder() {
     const response=await fetch(API_URL+'?action=getShopData');
     if(!response.ok) throw Error('ตรวจสอบข้อมูลร้านไม่สำเร็จ');
     const latest=await response.json();
-    SHOP_SETTINGS=latest.settings; MENU=latest.menu; MERCH_MENU=latest.merchMenu || []; DIGITAL_MENU=latest.digitalMenu || []; CHARITY_MENU=latest.charityMenu || [];
+    applyShopData(latest);
+    if(!categoryOf(currentMode)) { alert('หมวดนี้ถูกปิดไปแล้วค่ะ'); renderModeCards(); showPage('selectPage'); return; }
     if(!validateCart()) { renderMenu(); showPage('orderPage'); return; }
     const oldTotal=currentOrder.total;
     goToReview();
@@ -765,14 +872,14 @@ async function confirmOrder() {
     document.getElementById('thankYouTotal').textContent='฿'+currentOrder.paidAmount.toLocaleString();
     document.getElementById('tyTitle').textContent='Order Received!';
     document.getElementById('tySubtitle').textContent='ได้รับออเดอร์แล้ว ขอบคุณที่อุดหนุนอารินะนะคะ♥';
-    cartCookie={}; cartMerch={}; cartDigital={}; cartCharity={}; currentOrder=null; orderRequestId=null;
+    resetCarts(); currentOrder=null; orderRequestId=null;
     showPage('thankPage');
   } catch(error) { alert('ยังยืนยันออเดอร์ไม่ได้: '+error.message); }
   finally { btn.disabled=false; btn.textContent='ยืนยันและสั่งซื้อ'; document.getElementById('btnCancelReview').disabled=false; }
 }
 
 function resetAndGoHome() {
-  cartCookie = {}; cartMerch = {}; cartDigital = {}; cartCharity = {}; currentOrder = null; orderRequestId=null;
+  resetCarts(); currentOrder = null; orderRequestId=null;
   ['fname','fphone','femail','faddress','fnotes'].forEach(id => {
       const el = document.getElementById(id);
       if(el) el.value = '';
@@ -791,7 +898,7 @@ async function loginAdmin() {
   } catch(error) { alert(error.message); }
 }
 function logoutAdmin() {
-  adminLoggedIn=false; adminToken=''; ORDERS=[]; MERCH_ORDERS=[]; DIGITAL_ORDERS=[]; CHARITY_ORDERS=[];
+  adminLoggedIn=false; adminToken=''; ORDERS_BY_CAT={};
   document.getElementById('adminOrdersList').innerHTML='';
   showPage('selectPage');
 }
@@ -885,23 +992,20 @@ function loadAdminData() {
   postData({action:'getAdminData'})
     .then(data => {
       adminRevision = data.revision;
-      ORDERS = data.orders || [];
-      MERCH_ORDERS = data.merchOrders || [];
-      DIGITAL_ORDERS = data.digitalOrders || [];
-      CHARITY_ORDERS = data.charityOrders || [];
-      SHOP_SETTINGS = data.settings;
-      MENU = data.menu || [];
-      MERCH_MENU = data.merchMenu || [];
-      DIGITAL_MENU = data.digitalMenu || [];
-      CHARITY_MENU = data.charityMenu || [];
+      applyShopData(data);
+      const legacyOrders = { cookie:data.orders, merch:data.merchOrders, charity:data.charityOrders, digital:data.digitalOrders };
+      ORDERS_BY_CAT = {};
+      CATEGORIES.forEach(c => { ORDERS_BY_CAT[c.id] = (data.ordersByCategory && data.ordersByCategory[c.id]) || legacyOrders[c.id] || []; });
       
-      const totalCount = ORDERS.length + MERCH_ORDERS.length + DIGITAL_ORDERS.length + CHARITY_ORDERS.length;
-      const totalRev = ORDERS.reduce((sum, o) => sum + Number(o.total), 0) + MERCH_ORDERS.reduce((sum, o) => sum + Number(o.total), 0) + DIGITAL_ORDERS.reduce((sum, o) => sum + Number(o.total), 0) + CHARITY_ORDERS.reduce((sum, o) => sum + Number(o.total), 0);
+      const allOrders = Object.values(ORDERS_BY_CAT).flat();
+      const totalCount = allOrders.length;
+      const totalRev = allOrders.reduce((sum, o) => sum + Number(o.total || 0), 0);
       
       document.getElementById('statCount').textContent = totalCount;
       document.getElementById('statRev').textContent = `฿${totalRev.toLocaleString()}`;
 
-      renderAdminOrders('cookie'); 
+      renderAdminOrderNav();
+      renderAdminOrders(categoryOf(currentAdminOrderType) ? currentAdminOrderType : CATEGORIES[0]?.id); 
 
       document.getElementById('setIsOpen').value = SHOP_SETTINGS.isOpen ? "true" : "false";
       document.getElementById('setIsCookieOpen').value = SHOP_SETTINGS.isCookieOpen !== false ? "true" : "false";
@@ -914,26 +1018,28 @@ function loadAdminData() {
       document.getElementById('setBgImage').value = savedBg;
       updateBgPreview();
 
-      renderMenuEditor('cookie');
-      renderMenuEditor('merch');
-      renderMenuEditor('digital');
-      renderMenuEditor('charity');
+      renderSettingsEditors();
     }).catch(error => { document.getElementById('adminOrdersList').textContent = error.message; });
 }
 
-function renderAdminOrders(type) {
-  ['btnViewCookie','btnViewMerch','btnViewDigital','btnViewCharity'].forEach(id => document.getElementById(id).classList.remove('active'));
-  
-  const list = document.getElementById('adminOrdersList');
-  const btnId = type === 'cookie' ? 'btnViewCookie' : type === 'merch' ? 'btnViewMerch' : type === 'charity' ? 'btnViewCharity' : 'btnViewDigital';
-  document.getElementById(btnId).classList.add('active');
+function renderAdminOrderNav() {
+  document.getElementById('adminOrderNav').innerHTML = CATEGORIES.map(c =>
+    `<button class="sub-nav-btn" data-cat="${c.id}" onclick="renderAdminOrders('${c.id}')">${escapeHtml(c.icon || '🛍️')} ${escapeHtml(c.name)} (${(ORDERS_BY_CAT[c.id] || []).length})</button>`
+  ).join('');
+}
 
-  const targetOrders = type === 'cookie' ? ORDERS : type === 'merch' ? MERCH_ORDERS : type === 'charity' ? CHARITY_ORDERS : DIGITAL_ORDERS;
+function renderAdminOrders(type) {
+  const list = document.getElementById('adminOrdersList');
+  currentAdminOrderType = type;
+  document.querySelectorAll('#adminOrderNav .sub-nav-btn').forEach(b => b.classList.toggle('active', b.dataset.cat === type));
+  if(!type) { list.innerHTML = `<p style="text-align:center; color:#888;">ยังไม่มีหมวดออเดอร์ เพิ่มได้ที่แท็บ Settings</p>`; return; }
+
+  const targetOrders = ORDERS_BY_CAT[type] || [];
   if(targetOrders.length === 0) {
     list.innerHTML = `<p style="text-align:center; color:#888;">ยังไม่มีออเดอร์ในหมวดนี้</p>`;
   } else {
     list.innerHTML = targetOrders.map(o => {
-      let displayAddress = o.address ? escapeHtml(o.address).replace(/\n/g,'<br>') : (type === 'digital' ? '✉️ จัดส่งทางอีเมล' : '');
+      let displayAddress = o.address ? escapeHtml(o.address).replace(/\n/g,'<br>') : (isDigitalMode(type) ? '✉️ จัดส่งทางอีเมล' : '');
 
       const paymentStatus = '<div style="margin-top:10px;">' + escapeHtml(o.paymentType) + (Number(o.remainingAmount) > 0 ? ' | ยอดคงเหลือเดิม: ฿' + Number(o.remainingAmount).toLocaleString() : '') + '</div>';
 
@@ -989,33 +1095,321 @@ function clearBgImage() {
   document.getElementById('bgFileInput').value = '';
 }
 
+// ── Category (หมวดออเดอร์) manager ──────────────────────────
+function renderSettingsEditors() {
+  renderCategoryEditor();
+  document.getElementById('menuEditors').innerHTML = CATEGORIES.map(c => `
+    <div class="form-section">
+      <div class="section-label" style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <span>${escapeHtml(c.icon || '🛍️')} ${escapeHtml(c.name || 'หมวดใหม่')}</span>
+        <button class="btn btn-secondary btn-small" style="width:auto; margin:0;" onclick="addMenuItem('${c.id}')">+ เพิ่มสินค้า</button>
+      </div>
+      <div id="menuEditorList_${c.id}"></div>
+    </div>`).join('');
+  CATEGORIES.forEach(c => renderMenuEditor(c.id));
+}
+function renderCategoryEditor() {
+  const list = document.getElementById('categoryEditorList');
+  if(!CATEGORIES.length) { list.innerHTML = '<p style="text-align:center;color:#888;padding:12px;">ยังไม่มีหมวด กด “+ เพิ่มหมวดออเดอร์” ได้เลยค่ะ</p>'; return; }
+  list.innerHTML = CATEGORIES.map((c, index) => {
+    const builtin = BUILTIN_IDS.includes(c.id);
+    return `
+    <div class="cat-row" data-id="${c.id}">
+      <input type="text" class="cat-icon" maxlength="8" value="${escapeHtml(c.icon)}" placeholder="🛍️" title="ไอคอน (อีโมจิ)" style="text-align:center;font-size:1.3rem;padding:8px;">
+      <input type="text" class="cat-name" maxlength="80" value="${escapeHtml(c.name)}" placeholder="ชื่อหมวด เช่น สั่งเค้กวันเกิด">
+      <input type="text" class="cat-desc" maxlength="300" value="${escapeHtml(c.desc)}" placeholder="คำอธิบายใต้ปุ่ม (ไม่บังคับ)">
+      <button class="btn btn-secondary btn-small cat-del" onclick="removeCategory(${index})">🗑️ ลบหมวด</button>
+      <select class="cat-kind" ${builtin ? 'disabled' : ''} style="grid-column:1 / -1;">
+        <option value="physical" ${c.kind !== 'digital' ? 'selected' : ''}>📦 สินค้าจัดส่ง (ค่าส่ง 70 บาท${c.id === 'cookie' ? ' · EMS เท่านั้น' : ''})</option>
+        <option value="digital" ${c.kind === 'digital' ? 'selected' : ''}>💻 สินค้าดิจิทัล (ส่งทางอีเมล ไม่มีค่าส่ง)</option>
+      </select>
+    </div>`;
+  }).join('');
+}
+function captureCategoryEdits() {
+  document.querySelectorAll('#categoryEditorList .cat-row').forEach(row => {
+    const cat = categoryOf(row.dataset.id);
+    if(!cat) return;
+    cat.icon = row.querySelector('.cat-icon').value.trim();
+    cat.name = row.querySelector('.cat-name').value.trim();
+    cat.desc = row.querySelector('.cat-desc').value.trim();
+    if(!BUILTIN_IDS.includes(cat.id)) cat.kind = row.querySelector('.cat-kind').value === 'digital' ? 'digital' : 'physical';
+  });
+}
+function captureAllEdits() {
+  captureCategoryEdits();
+  CATEGORIES.forEach(c => captureMenuEdits(c.id));
+}
+function addCategory() {
+  captureAllEdits();
+  if(CATEGORIES.length >= 30) return alert('เพิ่มหมวดได้สูงสุด 30 หมวดค่ะ');
+  const id = 'cat' + Date.now().toString(36);
+  CATEGORIES.push({ id, name: 'หมวดใหม่', icon: '🛍️', desc: '', kind: 'physical' });
+  MENUS[id] = [];
+  renderSettingsEditors();
+  const input = document.querySelector(`#categoryEditorList .cat-row[data-id="${id}"] .cat-name`);
+  if(input) { input.focus(); input.select(); }
+}
+function removeCategory(index) {
+  captureAllEdits();
+  const cat = CATEGORIES[index];
+  if(!cat) return;
+  if(!confirm(`ลบหมวด “${cat.name || 'ไม่มีชื่อ'}” ใช่ไหมคะ?\nหมวดและสินค้าในหมวดจะไม่แสดงหน้าร้าน (ออเดอร์เดิมใน Google Sheet ยังอยู่)\nต้องกด Save All Settings & Menu เพื่อยืนยัน`)) return;
+  CATEGORIES.splice(index, 1);
+  renderSettingsEditors();
+}
+
+const BLANK_IMG = 'data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=';
+let activeDrawer = null; // { type, index }
+
 function renderMenuEditor(type) {
   const container = document.getElementById('menuEditorList_' + type);
-  const targetMenu = type === 'cookie' ? MENU : type === 'merch' ? MERCH_MENU : type === 'charity' ? CHARITY_MENU : DIGITAL_MENU;
+  if(!container) return;
+  const targetMenu = modeMenu(type);
+  if(!targetMenu.length) { container.innerHTML = '<p style="text-align:center;color:#888;padding:10px;">ยังไม่มีสินค้าในหมวดนี้</p>'; return; }
 
   container.innerHTML = targetMenu.map((m, index) => {
-    const imgSrc = m.image ? m.image : 'data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=';
+    const imgSrc = m.image ? m.image : BLANK_IMG;
+    const opts = getProductOptions(m);
+    const isVis = m.visible !== false;
+    const hasOpts = opts.length > 0;
+    const visOptCount = opts.filter(o => o.visible !== false).length;
+    const totalOptStock = hasOpts ? opts.reduce((sum, o) => sum + (Number.isSafeInteger(Number(o.stock)) ? Number(o.stock) : 0), 0) : stockOf(m);
+    const showStockInput = type !== 'cookie' && !isPreorder(m) && !hasOpts;
     return `
-    <div class="edit-menu-row">
-      <div class="img-upload-box">
-        <img src="${imgSrc}" class="img-preview" id="preview-${type}-${index}">
-        <input type="text" placeholder="วางลิงก์รูปลงที่นี่" class="m-image" id="url-${type}-${index}" value="${escapeHtml(m.image || '')}" style="font-size:0.8rem; margin-bottom:5px;" oninput="document.getElementById('preview-${type}-${index}').src=this.value">
-        <input type="file" style="width:100%; font-size:0.8rem;" accept="image/*" onchange="compressAndPreview(event, ${index}, '${type}')">
+    <div class="prod-card ${isVis ? '' : 'is-hidden'}" data-index="${index}">
+      <div class="prod-head">
+        <div class="prod-head-left">
+          <img src="${escapeHtml(imgSrc)}" class="prod-thumb" id="preview-${type}-${index}" onclick="if(this.src && this.src !== '${BLANK_IMG}') openImageModal(this.src)">
+          <div style="min-width:0;">
+            <div style="font-weight:bold; font-size:1.05rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" id="title-${type}-${index}">${escapeHtml(m.name || 'สินค้าใหม่')}</div>
+            <div style="font-size:0.84rem; color:var(--mid);">
+              ${hasOpts ? `มี ${opts.length} ตัวเลือก (แสดง ${visOptCount})` : `฿${Number(m.price || 0).toLocaleString()}`}
+              ${type !== 'cookie' ? (isPreorder(m) ? ' · พรีออเดอร์' : ` · สต็อก ${hasOpts ? totalOptStock + ' (รวมตัวเลือก)' : stockOf(m)}`) : ''}
+            </div>
+          </div>
+        </div>
+        <div class="prod-head-actions">
+          <label class="toggle-wrap" title="เปิด-ปิดการแสดงสินค้านี้บนหน้าเว็บ">
+            <span class="toggle-switch">
+              <input type="checkbox" class="m-visible" ${isVis ? 'checked' : ''} onchange="toggleProductCardHidden(this)">
+              <span class="toggle-slider"></span>
+            </span>
+            <span class="toggle-text">${isVis ? 'แสดงหน้าเว็บ' : 'ซ่อน'}</span>
+          </label>
+          <button type="button" class="btn-opt-open" onclick="openOptionDrawer('${type}', ${index})">⚙️ ตัวเลือกสินค้า (${opts.length}) →</button>
+          <button type="button" class="btn-danger-soft" onclick="removeMenuItem(${index}, '${type}')">🗑️ ลบ</button>
+        </div>
       </div>
-      <div style="display:flex; flex-direction:column; gap:8px;">
-        <input type="text" placeholder="ชื่อรายการ" value="${escapeHtml(m.name)}" class="m-name" style="padding:8px;">
-        <input type="text" placeholder="คำอธิบาย..." value="${escapeHtml(m.desc)}" class="m-desc" style="padding:8px;">
-        <input type="text" placeholder="ขนาดและราคา (เช่น S:100, M:150)" value="${escapeHtml(m.sizes || '')}" class="m-sizes" style="padding:8px; border:1.5px dashed var(--cookie); border-radius:8px;">
-        <input type="hidden" value="${escapeHtml(m.id)}" class="m-id">
+
+      <input type="hidden" value="${escapeHtml(m.id)}" class="m-id">
+      <div class="prod-grid">
+        <div>
+          <label>ชื่อสินค้า *</label>
+          <input type="text" placeholder="เช่น คุกกี้ช็อกโกแลตชิพ" value="${escapeHtml(m.name)}" class="m-name" oninput="document.getElementById('title-${type}-${index}').textContent=this.value.trim()||'สินค้าใหม่'">
+        </div>
+        <div>
+          <label>ราคาปกติ (฿)${hasOpts ? ' (ใช้ราคาจากตัวเลือก)' : ' *'}</label>
+          <input type="number" min="0" placeholder="0" value="${escapeHtml(m.price)}" class="m-price">
+        </div>
+        <div class="full">
+          <label>คำอธิบายสินค้า</label>
+          <input type="text" placeholder="รายละเอียดสินค้า..." value="${escapeHtml(m.desc)}" class="m-desc">
+        </div>
+        <div class="full">
+          <label>รูปสินค้า (วางลิงก์รูป หรือ อัปโหลดจากเครื่อง)</label>
+          <div style="display:grid; grid-template-columns:1fr auto; gap:8px; align-items:center;">
+            <input type="text" placeholder="วางลิงก์รูปลงที่นี่..." class="m-image" id="url-${type}-${index}" value="${escapeHtml(m.image || '')}" oninput="document.getElementById('preview-${type}-${index}').src=this.value||'${BLANK_IMG}'">
+            <input type="file" style="width:170px; font-size:0.82rem;" accept="image/*" onchange="compressAndPreview(event, ${index}, '${type}')">
+          </div>
+        </div>
+        ${type !== 'cookie' ? `
+        <div>
+          <label>รูปแบบการขาย</label>
+          <select class="m-sale-type" onchange="toggleStockField(this, '${type}', ${index})">
+            <option value="stock" ${!isPreorder(m) ? 'selected' : ''}>มีสต็อก</option>
+            <option value="preorder" ${isPreorder(m) ? 'selected' : ''}>พรีออเดอร์ (ไม่จำกัดจำนวน)</option>
+          </select>
+        </div>
+        <div class="stock-field" ${showStockInput ? '' : 'hidden'}>
+          <label>สต็อกสินค้า</label>
+          <input type="number" min="0" step="1" class="m-stock" ${showStockInput ? 'required' : 'disabled'} value="${stockOf(m)}">
+        </div>
+        ${hasOpts && !isPreorder(m) ? `<div style="display:flex; align-items:flex-end; padding-bottom:6px; font-size:0.88rem; color:var(--green);">📦 จัดการสต็อกแยกตามตัวเลือก (รวม ${totalOptStock} ชิ้น)</div>` : ''}
+        ` : ''}
       </div>
-      <div style="display:flex; flex-direction:column; gap:8px;">
-        <input type="number" placeholder="ราคาปกติ (ถ้ามีขนาดให้ใส่ 0 ได้เลย)" value="${escapeHtml(m.price)}" class="m-price" style="width:100%; padding:8px;">
-        ${type !== 'cookie' ? '<label>รูปแบบการขาย<select class="m-sale-type" onchange="toggleStockField(this)"><option value="stock" ' + (!isPreorder(m) ? 'selected' : '') + '>มีสต็อก</option><option value="preorder" ' + (isPreorder(m) ? 'selected' : '') + '>พรีออเดอร์ (ไม่จำกัดจำนวน)</option></select></label><label class="stock-field" ' + (isPreorder(m) ? 'hidden' : '') + '>เหลือในคลัง (รวมทุกขนาด)<input type="number" min="0" step="1" class="m-stock" ' + (isPreorder(m) ? 'disabled' : 'required') + ' value="' + stockOf(m) + '"></label>' : ''}
-        <button class="del-btn" onclick="removeMenuItem(${index}, '${type}')">ลบรายการนี้</button>
-      </div>
-    </div>
-    `;
+    </div>`;
   }).join('');
+}
+
+function toggleProductCardHidden(checkbox) {
+  const card = checkbox.closest('.prod-card, .opt-card');
+  if(!card) return;
+  card.classList.toggle('is-hidden', !checkbox.checked);
+  const label = checkbox.closest('.toggle-wrap')?.querySelector('.toggle-text');
+  if(label) label.textContent = checkbox.checked ? 'แสดงหน้าเว็บ' : 'ซ่อน';
+}
+
+// ── Right-Side Slide-Over Drawer for Product Options ─────────
+function openOptionDrawer(type, index) {
+  captureAllEdits();
+  const prod = modeMenu(type)[index];
+  if(!prod) return;
+  if(!Array.isArray(prod.options)) prod.options = getProductOptions(prod);
+  activeDrawer = { type, index };
+  document.getElementById('optionDrawerTitle').textContent = `ตัวเลือกสินค้า: ${prod.name || 'สินค้าใหม่'}`;
+  document.getElementById('optionDrawerSubtitle').textContent =
+    type === 'cookie' || isPreorder(prod)
+      ? 'กำหนดชื่อตัวเลือก ราคา รูปสินค้า และเปิด-ปิดการแสดงผล (ไม่จำกัดสต็อก)'
+      : 'กำหนดชื่อตัวเลือก ราคา สต็อก รูปสินค้า และเปิด-ปิดการแสดงผลบนหน้าเว็บ';
+  renderOptionDrawerList();
+  document.getElementById('optionDrawerBackdrop').classList.add('open');
+  const drawer = document.getElementById('optionDrawer');
+  drawer.classList.add('open');
+  drawer.setAttribute('aria-hidden', 'false');
+}
+
+function renderOptionDrawerList() {
+  if(!activeDrawer) return;
+  const { type, index } = activeDrawer;
+  const prod = modeMenu(type)[index];
+  const opts = prod.options || [];
+  const list = document.getElementById('optionDrawerList');
+  const needStock = type !== 'cookie' && !isPreorder(prod);
+
+  if(!opts.length) {
+    list.innerHTML = '<div style="text-align:center; padding:28px 16px; color:var(--mid); background:#fff; border:1.5px dashed var(--light); border-radius:14px; margin-bottom:12px;">ยังไม่มีตัวเลือกสินค้า<br><small>กดปุ่ม “+ เพิ่มตัวเลือกสินค้า” ด้านล่างเพื่อเพิ่มตัวเลือก เช่น สี ไซส์ หรือรสชาติ</small></div>';
+    return;
+  }
+
+  list.innerHTML = opts.map((opt, i) => {
+    const imgSrc = opt.image ? opt.image : BLANK_IMG;
+    const isVis = opt.visible !== false;
+    return `
+    <div class="opt-card ${isVis ? '' : 'is-hidden'}" data-opt-index="${i}">
+      <input type="hidden" class="opt-id" value="${escapeHtml(opt.id || ('opt_' + i))}">
+      <div class="opt-card-top">
+        <strong style="color:var(--cookie);">ตัวเลือก #${i + 1}</strong>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <label class="toggle-wrap" title="เปิด-ปิดการแสดงตัวเลือกนี้บนหน้าเว็บ">
+            <span class="toggle-switch">
+              <input type="checkbox" class="opt-visible" ${isVis ? 'checked' : ''} onchange="toggleProductCardHidden(this)">
+              <span class="toggle-slider"></span>
+            </span>
+            <span class="toggle-text">${isVis ? 'แสดงหน้าเว็บ' : 'ซ่อน'}</span>
+          </label>
+          <button type="button" class="btn-danger-soft" onclick="removeOptionInDrawer(${i})">🗑️ ลบ</button>
+        </div>
+      </div>
+
+      <div class="opt-grid">
+        <div class="full">
+          <label>ชื่อตัวเลือก *</label>
+          <input type="text" class="opt-name" placeholder="เช่น สีขาว - ไซส์ M" value="${escapeHtml(opt.name || '')}">
+        </div>
+        <div>
+          <label>ราคา (฿) *</label>
+          <input type="number" min="0" class="opt-price" placeholder="0" value="${escapeHtml(opt.price ?? 0)}">
+        </div>
+        <div>
+          <label>สต็อก${needStock ? ' *' : ' (ไม่จำกัด)'}</label>
+          <input type="number" min="0" step="1" class="opt-stock" ${needStock ? 'required' : 'disabled'} placeholder="${needStock ? '0' : 'ไม่จำกัด'}" value="${needStock ? (opt.stock ?? 0) : ''}">
+        </div>
+        <div class="full">
+          <label>รูปสินค้าของตัวเลือก</label>
+          <div class="opt-img-row">
+            <img src="${escapeHtml(imgSrc)}" class="opt-thumb" id="opt-preview-${i}" onclick="if(this.src && this.src !== '${BLANK_IMG}') openImageModal(this.src)">
+            <div style="display:flex; flex-direction:column; gap:6px; min-width:0;">
+              <input type="text" class="opt-image" id="opt-url-${i}" placeholder="วางลิงก์รูปลงที่นี่..." value="${escapeHtml(opt.image || '')}" oninput="document.getElementById('opt-preview-${i}').src=this.value||'${BLANK_IMG}'">
+              <input type="file" accept="image/*" style="font-size:0.82rem;" onchange="compressOptionImage(event, ${i})">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function captureOptionDrawerEdits() {
+  if(!activeDrawer) return;
+  const { type, index } = activeDrawer;
+  const prod = modeMenu(type)[index];
+  if(!prod) return;
+  const needStock = type !== 'cookie' && !isPreorder(prod);
+  const cards = [...document.querySelectorAll('#optionDrawerList .opt-card')];
+  prod.options = cards.map((card, i) => ({
+    id: card.querySelector('.opt-id').value || ('opt_' + Date.now() + '_' + i),
+    name: card.querySelector('.opt-name').value.trim(),
+    price: Number(card.querySelector('.opt-price').value),
+    stock: needStock ? Number(card.querySelector('.opt-stock').value) : null,
+    image: card.querySelector('.opt-image').value.trim(),
+    visible: card.querySelector('.opt-visible').checked
+  }));
+  if(needStock && prod.options.length) {
+    prod.stock = prod.options.reduce((sum, o) => sum + (Number.isSafeInteger(o.stock) && o.stock >= 0 ? o.stock : 0), 0);
+  }
+}
+
+function addOptionInDrawer() {
+  if(!activeDrawer) return;
+  captureOptionDrawerEdits();
+  const { type, index } = activeDrawer;
+  const prod = modeMenu(type)[index];
+  const needStock = type !== 'cookie' && !isPreorder(prod);
+  prod.options.push({
+    id: 'opt' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+    name: '',
+    price: Number(prod.price) || 0,
+    stock: needStock ? 0 : null,
+    image: '',
+    visible: true
+  });
+  renderOptionDrawerList();
+  const inputs = document.querySelectorAll('#optionDrawerList .opt-name');
+  if(inputs.length) inputs[inputs.length - 1].focus();
+}
+
+function removeOptionInDrawer(optIndex) {
+  if(!activeDrawer) return;
+  captureOptionDrawerEdits();
+  if(!confirm('ลบตัวเลือกสินค้านี้ใช่ไหมคะ?')) return;
+  const { type, index } = activeDrawer;
+  modeMenu(type)[index].options.splice(optIndex, 1);
+  renderOptionDrawerList();
+}
+
+function closeOptionDrawer() {
+  if(!activeDrawer) return;
+  const { type } = activeDrawer;
+  captureOptionDrawerEdits();
+  activeDrawer = null;
+  document.getElementById('optionDrawerBackdrop').classList.remove('open');
+  const drawer = document.getElementById('optionDrawer');
+  drawer.classList.remove('open');
+  drawer.setAttribute('aria-hidden', 'true');
+  renderMenuEditor(type);
+}
+
+function compressOptionImage(event, optIndex) {
+  const file = event.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const img = new Image();
+    img.onload = function() {
+      const canvas = document.createElement('canvas');
+      const MAX_WIDTH = 240;
+      let width = img.width; let height = img.height;
+      if (width > MAX_WIDTH) { height *= MAX_WIDTH / width; width = MAX_WIDTH; }
+      canvas.width = width; canvas.height = height;
+      canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+      const dataUrl = canvas.toDataURL('image/webp', 0.6);
+      document.getElementById(`opt-preview-${optIndex}`).src = dataUrl;
+      document.getElementById(`opt-url-${optIndex}`).value = dataUrl;
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
 }
 
 function compressAndPreview(event, index, type) {
@@ -1041,42 +1435,87 @@ function compressAndPreview(event, index, type) {
   reader.readAsDataURL(file);
 }
 
-function toggleStockField(select) {
-  const row = select.closest('.edit-menu-row');
-  const preorder = select.value === 'preorder';
-  row.querySelector('.stock-field').hidden = preorder;
-  row.querySelector('.m-stock').disabled = preorder;
-  row.querySelector('.m-stock').required = !preorder;
+function toggleStockField(select, type, index) {
+  captureMenuEdits(type);
+  const prod = modeMenu(type)[index];
+  if(prod && select.value === 'stock' && Array.isArray(prod.options)) {
+    prod.options.forEach(o => { if(o.stock == null) o.stock = 0; });
+  }
+  renderMenuEditor(type);
 }
 function captureMenuEdits(type) {
-  const rows=[...document.querySelectorAll('#menuEditorList_'+type+' .edit-menu-row')];
-  const values=rows.map(row=>({id:row.querySelector('.m-id').value,image:row.querySelector('.m-image').value,name:row.querySelector('.m-name').value,desc:row.querySelector('.m-desc').value,price:Number(row.querySelector('.m-price').value),sizes:row.querySelector('.m-sizes').value,...(type!=='cookie'?{saleType:row.querySelector('.m-sale-type').value,stock:row.querySelector('.m-sale-type').value === 'preorder' ? null : row.querySelector('.m-stock').value}:{})}));
-  if(type==='cookie') MENU=values; else if(type==='merch') MERCH_MENU=values; else if(type==='charity') CHARITY_MENU=values; else DIGITAL_MENU=values;
+  const existing = modeMenu(type);
+  const rows=[...document.querySelectorAll('#menuEditorList_'+type+' .prod-card')];
+  if(!rows.length) return;
+  const values=rows.map((row, i)=>{
+    const prev = existing[i] || {};
+    const opts = Array.isArray(prev.options) ? prev.options : getProductOptions(prev);
+    const saleTypeEl = row.querySelector('.m-sale-type');
+    const stockEl = row.querySelector('.m-stock');
+    const saleType = saleTypeEl ? saleTypeEl.value : 'stock';
+    const isPre = saleType === 'preorder';
+    const stock = type === 'cookie' ? undefined : (isPre ? null : (opts.length ? opts.reduce((s, o) => s + (Number.isSafeInteger(Number(o.stock)) ? Number(o.stock) : 0), 0) : Number(stockEl?.value ?? 0)));
+    return {
+      id: row.querySelector('.m-id').value,
+      image: row.querySelector('.m-image').value,
+      name: row.querySelector('.m-name').value,
+      desc: row.querySelector('.m-desc').value,
+      price: Number(row.querySelector('.m-price').value),
+      sizes: opts.length ? '' : (prev.sizes || ''),
+      visible: row.querySelector('.m-visible').checked,
+      options: opts,
+      ...(type !== 'cookie' ? { saleType, stock } : {})
+    };
+  });
+  MENUS[type]=values;
 }
 function addMenuItem(type) {
-  captureMenuEdits(type);
-  if(type === 'cookie') MENU.push({ id: 'c' + Date.now(), image: '', name: '', desc: '', price: 0, sizes: '' });
-  else if(type === 'merch') MERCH_MENU.push({ id: 'p' + Date.now(), image: '', name: '', desc: '', price: 0, sizes: '', stock: 0, saleType: 'stock' });
-  else if(type === 'charity') CHARITY_MENU.push({ id: 'h' + Date.now(), image: '', name: '', desc: '', price: 0, sizes: '', stock: 0, saleType: 'stock' });
-  else DIGITAL_MENU.push({ id: 'd' + Date.now(), image: '', name: '', desc: '', price: 0, sizes: '', stock: 0, saleType: 'stock' });
-  renderMenuEditor(type);
+  captureAllEdits();
+  const prefix = { cookie:'c', merch:'p', charity:'h', digital:'d' }[type] || 'x';
+  if(type === 'cookie') modeMenu(type).push({ id: prefix + Date.now(), image: '', name: '', desc: '', price: 0, sizes: '', visible: true, options: [] });
+  else modeMenu(type).push({ id: prefix + Date.now(), image: '', name: '', desc: '', price: 0, sizes: '', stock: 0, saleType: 'stock', visible: true, options: [] });
+  renderSettingsEditors();
 }
 
 function removeMenuItem(index, type) {
   if(confirm("แน่ใจหรือไม่ที่จะลบรายการนี้?")) {
-    captureMenuEdits(type);
-    if(type === 'cookie') MENU.splice(index, 1);
-    else if(type === 'merch') MERCH_MENU.splice(index, 1);
-    else if(type === 'charity') CHARITY_MENU.splice(index, 1);
-    else DIGITAL_MENU.splice(index, 1);
-    renderMenuEditor(type);
+    if(activeDrawer && activeDrawer.type === type) closeOptionDrawer();
+    captureAllEdits();
+    modeMenu(type).splice(index, 1);
+    renderSettingsEditors();
   }
 }
 
 function saveAdminSettings() {
   if(!adminLoggedIn) return;
+  if(activeDrawer) captureOptionDrawerEdits();
   const stocks = [...document.querySelectorAll('.m-stock:not(:disabled)')];
   if(stocks.some(input => input.value === '' || !Number.isSafeInteger(Number(input.value)) || Number(input.value) < 0)) return alert('กรุณาใส่สต็อกเป็นจำนวนเต็มตั้งแต่ 0 ขึ้นไปค่ะ');
+  captureAllEdits();
+  if(CATEGORIES.some(c => !c.name)) return alert('กรุณาตั้งชื่อหมวดออเดอร์ให้ครบทุกหมวดค่ะ');
+  if([...document.querySelectorAll('#menuEditors .m-name')].some(input => !input.value.trim())) return alert('กรุณาใส่ชื่อสินค้าให้ครบทุกรายการ (หรือลบรายการที่ว่างออก) ค่ะ');
+  if([...document.querySelectorAll('#menuEditors .m-price')].some(input => input.value === '' || !Number.isFinite(Number(input.value)) || Number(input.value) < 0)) return alert('กรุณาใส่ราคาสินค้าเป็นตัวเลขตั้งแต่ 0 ขึ้นไปค่ะ');
+
+  // Validate options across all categories & products
+  for(const c of CATEGORIES) {
+    const stocked = c.id !== 'cookie';
+    for(const m of modeMenu(c.id)) {
+      const opts = getProductOptions(m);
+      if(!opts.length) continue;
+      const seen = new Set();
+      for(const o of opts) {
+        if(!String(o.name || '').trim()) return alert(`กรุณาใส่ชื่อตัวเลือกให้ครบในสินค้า "${m.name}" ค่ะ`);
+        if(seen.has(o.name)) return alert(`ชื่อตัวเลือก "${o.name}" ในสินค้า "${m.name}" ซ้ำกันค่ะ`);
+        seen.add(o.name);
+        if(!Number.isFinite(Number(o.price)) || Number(o.price) < 0) return alert(`ราคาตัวเลือก "${o.name}" ในสินค้า "${m.name}" ไม่ถูกต้องค่ะ`);
+        if(stocked && !isPreorder(m) && (o.stock === '' || o.stock == null || !Number.isSafeInteger(Number(o.stock)) || Number(o.stock) < 0)) {
+          return alert(`กรุณาใส่สต็อกของตัวเลือก "${o.name}" ในสินค้า "${m.name}" เป็นจำนวนเต็มตั้งแต่ 0 ขึ้นไปค่ะ`);
+        }
+      }
+      if(JSON.stringify(opts).length > 49000) return alert(`ข้อมูลตัวเลือกและรูปภาพของสินค้า "${m.name}" มีขนาดใหญ่เกินขีดจำกัด Google Sheet กรุณาใช้ลิงก์รูปแทนหรือลดจำนวนรูปค่ะ`);
+    }
+  }
+
   const btn = document.getElementById('btnSaveAdmin');
   btn.disabled = true;
   btn.textContent = "กำลังบันทึก...";
@@ -1092,33 +1531,28 @@ function saveAdminSettings() {
     bgImage: document.getElementById('setBgImage').value
   };
 
-  const getMenuData = (containerId) => {
-    const arr = [];
-    document.querySelectorAll(`#${containerId} .edit-menu-row`).forEach((row) => {
-      arr.push({
-        id: row.querySelector('.m-id').value,
-        image: row.querySelector('.m-image').value,
-        name: row.querySelector('.m-name').value,
-        price: Number(row.querySelector('.m-price').value),
-        desc: row.querySelector('.m-desc').value,
-        sizes: row.querySelector('.m-sizes').value,
-        ...(row.querySelector('.m-stock') ? { saleType: row.querySelector('.m-sale-type').value, stock: row.querySelector('.m-sale-type').value === 'preorder' ? null : Number(row.querySelector('.m-stock').value) } : {})
-      });
-    });
-    return arr;
-  };
-
   const payload = { 
     action: "saveAdminSettings", revision: adminRevision, settings: newSettings, 
-    menu: getMenuData('menuEditorList_cookie'), merchMenu: getMenuData('menuEditorList_merch'), digitalMenu: getMenuData('menuEditorList_digital'), charityMenu: getMenuData('menuEditorList_charity')
+    categories: CATEGORIES.map(c => ({ id:c.id, name:c.name, icon:c.icon, desc:c.desc, kind:c.kind })),
+    menus: Object.fromEntries(CATEGORIES.map(c => [c.id, modeMenu(c.id).map(m => ({
+      id: m.id, image: m.image, name: m.name, desc: m.desc, price: Number(m.price),
+      sizes: m.options?.length ? '' : (m.sizes || ''),
+      visible: m.visible !== false,
+      options: getProductOptions(m),
+      ...(c.id !== 'cookie' ? { saleType: m.saleType || 'stock', stock: isPreorder(m) ? null : Number(m.stock || 0) } : {})
+    }))]))
   };
 
   postData(payload)
   .then(result => {
     adminRevision=result.revision;
     btn.disabled = false; btn.textContent = "Save All Settings & Menu"; alert("บันทึกการตั้งค่าเรียบร้อยแล้วค่ะ!");
-    SHOP_SETTINGS = newSettings; MENU = payload.menu; MERCH_MENU = payload.merchMenu; DIGITAL_MENU = payload.digitalMenu; CHARITY_MENU = payload.charityMenu;
+    SHOP_SETTINGS = { ...newSettings, categories: payload.categories }; CATEGORIES = payload.categories; MENUS = payload.menus;
+    CATEGORIES.forEach(c => { if(!ORDERS_BY_CAT[c.id]) ORDERS_BY_CAT[c.id] = []; });
     applyShopSettings();
+    renderAdminOrderNav();
+    renderAdminOrders(categoryOf(currentAdminOrderType) ? currentAdminOrderType : CATEGORIES[0]?.id);
+    renderSettingsEditors();
     if(document.getElementById('orderPage').classList.contains('active')){ renderMenu(); }
   }).catch(error => {
     alert(error.message); btn.disabled = false; btn.textContent = "Save All Settings & Menu";
