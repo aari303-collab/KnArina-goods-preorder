@@ -214,6 +214,13 @@ footer a { color:var(--dark); text-decoration:none; cursor:pointer; font-weight:
 .emoji-cell { height:42px; border:1px solid transparent; background:#fff; border-radius:10px; font-size:1.45rem; cursor:pointer; display:flex; align-items:center; justify-content:center; font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif; transition:0.15s; }
 .emoji-cell:hover { background:var(--warm); border-color:var(--cookie); transform:scale(1.12); }
 .emoji-custom-row { padding:10px 12px; border-top:1px solid var(--light); background:var(--cream); display:flex; gap:8px; align-items:center; }
+
+/* --- Shared Multi-Category Cart Bar --- */
+.cart-bar { position:fixed; left:50%; bottom:16px; transform:translateX(-50%); width:min(540px, calc(100% - 24px)); background:var(--dark); color:#fff; border-radius:16px; padding:12px 16px; box-shadow:0 10px 28px rgba(0,0,0,0.24); display:flex; align-items:center; justify-content:space-between; gap:12px; z-index:1500; }
+.cart-bar[hidden] { display:none !important; }
+.cart-bar-btn { background:var(--cookie); color:#fff; border:none; border-radius:10px; padding:10px 16px; font-family:'Itim', cursive; font-size:1rem; cursor:pointer; white-space:nowrap; }
+.cart-bar-btn:hover { filter:brightness(1.08); }
+.cat-cart-badge { display:inline-block; margin-top:6px; padding:3px 10px; border-radius:999px; background:#e7f3e8; color:var(--green); font-size:0.85rem; font-weight:bold; }
 @media (max-width:520px) {
   .prod-grid, .opt-grid { grid-template-columns:1fr; }
   .emoji-grid { grid-template-columns:repeat(6, 1fr); }
@@ -285,14 +292,15 @@ footer a { color:var(--dark); text-decoration:none; cursor:pointer; font-weight:
 </div>
 
 <div id="orderPage" class="page container">
-  <button class="btn-secondary btn-small" style="margin-bottom:20px;" onclick="showPage('selectPage')">← ย้อนกลับ</button>
+  <button class="btn-secondary btn-small" style="margin-bottom:20px;" onclick="showPage('selectPage')">← เลือกหมวดอื่น</button>
   <div class="header">
     <h1 id="modeTitle">เลือกสินค้า</h1>
-    <p>STEP 1: เลือกรายการที่ต้องการ 🛒</p>
-    <p style="margin-top:12px;color:var(--green);">🎟️ ยอดสินค้าครบ 500 บาท รับ Lucky ticket 1 ใบ<br><small>คำนวณจากยอดสินค้าก่อนค่าส่งและส่วนลด</small></p>
+    <p>STEP 1: เลือกรายการที่ต้องการ 🛒 (เลือกข้ามหมวดแล้วจ่ายทีเดียวได้ค่ะ)</p>
+    <p style="margin-top:12px;color:var(--green);">🎟️ ยอดสินค้ารวมครบ 500 บาท รับ Lucky ticket 1 ใบ<br><small>คำนวณจากยอดสินค้ารวมทุกหมวดก่อนค่าส่งและส่วนลด</small></p>
   </div>
   <div class="items-list" id="menuList"></div>
-  <button class="btn btn-primary" onclick="goToShipping()">ถัดไป (กรอกข้อมูลจัดส่ง) ✦</button>
+  <button class="btn btn-primary" onclick="goToShipping()">ถัดไป (กรอกข้อมูลจัดส่ง / ชำระเงิน) ✦</button>
+  <button class="btn btn-secondary" onclick="showPage('selectPage')">+ เลือกสินค้าหมวดอื่นเพิ่ม</button>
 </div>
 
 <div id="shippingPage" class="page container">
@@ -312,6 +320,7 @@ footer a { color:var(--dark); text-decoration:none; cursor:pointer; font-weight:
           <input type="radio" name="delivMethod" value="ems" onchange="toggleAddress()"> <span id="labelEmsText">📦 ส่งแบบ EMS</span>
         </label>
       </div>
+      <div id="shippingTierHint" style="font-size:0.88rem; color:var(--mid); margin-top:8px;" hidden></div>
     </div>
     <div class="field"><label>ชื่อ-นามสกุล *</label><input type="text" id="fname" placeholder="ชื่อของคุณลูกค้า"></div>
     <div class="field"><label>อีเมล (Email) *</label><input type="email" id="femail" maxlength="254" autocomplete="email" placeholder="example@email.com"></div>
@@ -459,6 +468,11 @@ footer a { color:var(--dark); text-decoration:none; cursor:pointer; font-weight:
   </div>
 </div>
 
+<div id="sharedCartBar" class="cart-bar" hidden>
+  <div id="sharedCartText" style="font-size:1rem; line-height:1.3;"></div>
+  <button type="button" class="cart-bar-btn" onclick="goToShipping()">ไปหน้าชำระเงิน →</button>
+</div>
+
 <footer>Arina Shop ✨</footer>
 
 <script>
@@ -507,11 +521,28 @@ function categorySaleStatus(cat, now = new Date()) {
   if(cat.saleEnd && /^\d{4}-\d{2}-\d{2}$/.test(cat.saleEnd) && now > new Date(cat.saleEnd + 'T23:59:59.999+07:00')) return 'ended';
   return 'open';
 }
-function categoryShippingFee(mode) {
+function cartSubtotal(mode) {
+  const cart = modeCart(mode), menu = modeMenu(mode);
+  return Object.entries(cart).reduce((sum, [key, qty]) => {
+    const [baseId, sizeName] = key.split('|');
+    const m = menu.find(x => String(x.id) === String(baseId));
+    if(!m) return sum;
+    const opt = sizeName ? getProductOptions(m).find(o => o.name === sizeName) : null;
+    const price = opt ? Number(opt.price) : Number(m.price);
+    return sum + (Number.isFinite(price) ? price * qty : 0);
+  }, 0);
+}
+function categoryShippingFee(mode, subtotal = 0) {
   const cat = categoryOf(mode);
   if(!cat || cat.kind === 'digital') return 0;
   const n = Number(cat.shippingFee);
-  return cat.shippingFee !== '' && cat.shippingFee != null && Number.isFinite(n) && n >= 0 ? n : 70;
+  const base = cat.shippingFee !== '' && cat.shippingFee != null && Number.isFinite(n) && n >= 0 ? n : 70;
+  const th = Number(cat.shippingThreshold);
+  const ab = Number(cat.shippingFeeAbove);
+  if(cat.shippingThreshold != null && cat.shippingThreshold !== '' && Number.isFinite(th) && th > 0 && subtotal >= th && cat.shippingFeeAbove != null && cat.shippingFeeAbove !== '' && Number.isFinite(ab) && ab >= 0) {
+    return ab;
+  }
+  return base;
 }
 function canOrder(mode) {
   const cat = categoryOf(mode);
@@ -553,7 +584,16 @@ function applyShopData(data) {
     const def = DEFAULT_CATEGORIES.find(d => d.id === c.id);
     const kind = c.kind === 'digital' ? 'digital' : 'physical';
     const fee = kind === 'digital' ? 0 : (c.shippingFee === '' || c.shippingFee == null ? (def?.shippingFee ?? 70) : Number(c.shippingFee));
-    return { ...c, kind, shippingFee: Number.isFinite(fee) && fee >= 0 ? fee : 70, saleStart: c.saleStart != null ? String(c.saleStart) : (def?.saleStart || ''), saleEnd: c.saleEnd != null ? String(c.saleEnd) : (def?.saleEnd || '') };
+    const th = kind === 'digital' || c.shippingThreshold === '' || c.shippingThreshold == null ? null : Number(c.shippingThreshold);
+    const ab = kind === 'digital' || c.shippingFeeAbove === '' || c.shippingFeeAbove == null ? null : Number(c.shippingFeeAbove);
+    return {
+      ...c, kind,
+      shippingFee: Number.isFinite(fee) && fee >= 0 ? fee : 70,
+      shippingThreshold: Number.isFinite(th) && th > 0 ? th : null,
+      shippingFeeAbove: Number.isFinite(ab) && ab >= 0 ? ab : null,
+      saleStart: c.saleStart != null ? String(c.saleStart) : (def?.saleStart || ''),
+      saleEnd: c.saleEnd != null ? String(c.saleEnd) : (def?.saleEnd || '')
+    };
   });
   const legacy = { cookie:data.menu, merch:data.merchMenu, charity:data.charityMenu, digital:data.digitalMenu };
   MENUS = {};
@@ -582,29 +622,72 @@ function allowAdd(id,delta=1,sizeName='') {
   if(modeHasStock(currentMode) && !isPreorder(item) && cartCount(cart,id)+delta > stockOf(item)) { alert('จำนวนสินค้าเกินสต็อกที่เหลือค่ะ'); return false; }
   return true;
 }
+function getAllCartEntries() {
+  const entries = [];
+  CATEGORIES.forEach(cat => {
+    const cart = CARTS[cat.id];
+    if(!cart) return;
+    const menu = modeMenu(cat.id);
+    Object.entries(cart).forEach(([key, qty]) => {
+      if(!Number.isSafeInteger(qty) || qty <= 0) return;
+      const [productId, size] = key.split('|');
+      const item = menu.find(m => String(m.id) === String(productId));
+      const opt = item && size ? getProductOptions(item).find(o => o.name === size) : null;
+      const price = opt ? Number(opt.price) : Number(item?.price || 0);
+      entries.push({ categoryId: cat.id, cat, key, productId, size: size || '', qty, item, opt, price, subtotal: price * qty });
+    });
+  });
+  return entries;
+}
+function combinedCartSummary() {
+  const entries = getAllCartEntries();
+  const involvedCats = [], seen = new Set();
+  let totalQty = 0, subtotal = 0, physicalSubtotal = 0;
+  entries.forEach(e => {
+    totalQty += e.qty;
+    subtotal += e.subtotal;
+    if(e.cat.kind !== 'digital') physicalSubtotal += e.subtotal;
+    if(!seen.has(e.categoryId)) { seen.add(e.categoryId); involvedCats.push(e.cat); }
+  });
+  const physicalCats = involvedCats.filter(c => c.kind !== 'digital');
+  const allDigital = physicalCats.length === 0;
+  const hasCookie = involvedCats.some(c => c.id === 'cookie');
+  const shipping = allDigital ? 0 : Math.max(...physicalCats.map(c => categoryShippingFee(c.id, physicalSubtotal)));
+  return { entries, totalQty, subtotal, physicalSubtotal, involvedCats, physicalCats, allDigital, hasCookie, shipping };
+}
+function updateSharedCartBar() {
+  const bar = document.getElementById('sharedCartBar');
+  if(!bar) return;
+  const activePage = document.querySelector('.page.active')?.id;
+  const showOnPage = activePage === 'selectPage' || activePage === 'orderPage';
+  const sum = combinedCartSummary();
+  if(!showOnPage || sum.totalQty <= 0) { bar.hidden = true; return; }
+  const catNote = sum.involvedCats.length > 1 ? ` (${sum.involvedCats.length} หมวด)` : '';
+  document.getElementById('sharedCartText').innerHTML = `<strong>🛒 ตะกร้ารวม: ${sum.totalQty} ชิ้น${catNote}</strong><div style="font-size:0.9rem;color:#f5d5a7;">ยอดสินค้า ฿${sum.subtotal.toLocaleString()}</div>`;
+  bar.hidden = false;
+}
 function validateCart() {
-  if(!canOrder(currentMode)) { alert(closedReason(currentMode)); return false; }
-  const cart = modeCart(currentMode);
-  const menu = modeMenu(currentMode);
-  if(!Object.keys(cart).length) { alert('กรุณาเลือกสินค้าอย่างน้อย 1 ชิ้นค่ะ'); return false; }
-  for(const [key,qty] of Object.entries(cart)) {
-    const [id,size] = key.split('|');
-    const item=menu.find(m => String(m.id)===id);
-    if(!item || item.visible === false || !Number.isSafeInteger(qty) || qty <= 0) {
+  if(SHOP_SETTINGS.isOpen === false) { alert('ขณะนี้ร้านปิดรับออเดอร์ชั่วคราวค่ะ'); return false; }
+  const entries = getAllCartEntries();
+  if(!entries.length) { alert('กรุณาเลือกสินค้าอย่างน้อย 1 ชิ้นค่ะ'); return false; }
+  for(const e of entries) {
+    if(!canOrder(e.categoryId)) { alert(closedReason(e.categoryId)); return false; }
+    const item = e.item;
+    if(!item || item.visible === false || !Number.isSafeInteger(e.qty) || e.qty <= 0) {
       alert('รายการสินค้าหรือสต็อกเปลี่ยนแปลง กรุณาเลือกสินค้าใหม่ค่ะ'); return false;
     }
     const opts = getProductOptions(item);
-    if(size) {
-      const opt = opts.find(o => o.name === size);
-      if(!opt || opt.visible === false) { alert('ตัวเลือกสินค้าเปลี่ยนแปลงหรือปิดการขายแล้ว กรุณาเลือกใหม่ค่ะ'); return false; }
-      if(modeHasStock(currentMode) && !isPreorder(item)) {
-        if(opt.stock != null ? qty > stockOf(opt) : cartCount(cart,id) > stockOf(item)) {
-          alert('จำนวนสินค้าเกินสต็อกที่เหลือ กรุณาเลือกใหม่ค่ะ'); return false;
+    const cart = modeCart(e.categoryId);
+    if(e.size) {
+      if(!e.opt || e.opt.visible === false) { alert('ตัวเลือกสินค้าเปลี่ยนแปลงหรือปิดการขายแล้ว กรุณาเลือกใหม่ค่ะ'); return false; }
+      if(modeHasStock(e.categoryId) && !isPreorder(item)) {
+        if(e.opt.stock != null ? e.qty > stockOf(e.opt) : cartCount(cart, e.productId) > stockOf(item)) {
+          alert(`จำนวนสินค้า "${item.name} (${e.size})" เกินสต็อกที่เหลือ กรุณาเลือกใหม่ค่ะ`); return false;
         }
       }
     } else {
-      if(opts.length > 0 || (modeHasStock(currentMode) && !isPreorder(item) && cartCount(cart,id) > stockOf(item))) {
-        alert('รายการสินค้าหรือสต็อกเปลี่ยนแปลง กรุณาเลือกสินค้าใหม่ค่ะ'); return false;
+      if(opts.length > 0 || (modeHasStock(e.categoryId) && !isPreorder(item) && cartCount(cart, e.productId) > stockOf(item))) {
+        alert(`รายการสินค้า "${item.name}" หรือสต็อกเปลี่ยนแปลง กรุณาเลือกสินค้าใหม่ค่ะ`); return false;
       }
     }
   }
@@ -692,13 +775,16 @@ function renderModeCards() {
       else closedNote = `<br><span style='font-size:0.95rem; color:var(--red);'>(ปิดรับชั่วคราว)</span>`;
     }
     const showWinLine = winText && (!c.desc || !c.desc.includes(formatThDate(c.saleEnd || c.saleStart)));
+    const catQty = Object.values(CARTS[c.id] || {}).reduce((s, q) => s + q, 0);
     return `<div class="mode-card" style="${open ? '' : 'opacity:.5;pointer-events:none;'}" onclick="selectMode('${c.id}')">
       <div class="mode-icon">${escapeHtml(c.icon || '🛍️')}</div>
       <div class="mode-title">${escapeHtml(c.name)}${closedNote}</div>
       ${c.desc ? `<div style="font-size:0.9rem; color:var(--mid); margin-top:5px; white-space:pre-wrap;">${escapeHtml(c.desc)}</div>` : ''}
       ${showWinLine ? `<div style="font-size:0.85rem; color:var(--green); margin-top:4px;">📅 ${escapeHtml(winText)}</div>` : ''}
+      ${catQty > 0 ? `<div class="cat-cart-badge">🛒 ในตะกร้า ${catQty} ชิ้น</div>` : ''}
     </div>`;
   }).join('');
+  updateSharedCartBar();
 }
 
 function selectMode(mode) {
@@ -780,6 +866,7 @@ function renderMenu() {
     }
   }).join('');
   document.getElementById('menuList').innerHTML = html || '<p style="text-align:center;color:var(--mid);padding:20px;">ยังไม่มีสินค้าที่เปิดขายในหมวดนี้ค่ะ</p>';
+  updateSharedCartBar();
 }
 
 function toggleSizeItem(id, sizeName) {
@@ -826,14 +913,27 @@ function changeQty(id, delta) {
 
 function goToShipping() {
   if(!validateCart()) return;
-  const targetCart = modeCart(currentMode);
-  if (Object.keys(targetCart).length === 0) return alert('กรุณาเลือกสินค้าอย่างน้อย 1 ชิ้นค่ะ ✨');
-  const isDigital = isDigitalMode(currentMode);
-  const fee = categoryShippingFee(currentMode);
+  const sum = combinedCartSummary();
+  if (sum.totalQty === 0) return alert('กรุณาเลือกสินค้าอย่างน้อย 1 ชิ้นค่ะ ✨');
+  const isDigital = sum.allDigital;
+  const fee = sum.shipping;
   const feeText = fee > 0 ? `${fee.toLocaleString()} บาท` : 'ส่งฟรี';
   document.getElementById('labelStandardText').textContent = `🚚 ค่าจัดส่ง (${feeText})`;
   document.getElementById('labelEmsText').textContent = `📦 ส่งแบบ EMS (${feeText})`;
-  if(currentMode === 'cookie') { document.querySelector('input[name="delivMethod"][value="ems"]').checked = true; document.getElementById('label-standard').style.display='none'; }
+  const hint = document.getElementById('shippingTierHint');
+  if(!isDigital && sum.physicalCats.length === 1 && sum.physicalCats[0].shippingThreshold > 0 && sum.physicalCats[0].shippingFeeAbove != null) {
+    const cat = sum.physicalCats[0];
+    const aboveText = cat.shippingFeeAbove > 0 ? `฿${Number(cat.shippingFeeAbove).toLocaleString()}` : 'ส่งฟรี';
+    const baseText = cat.shippingFee > 0 ? `฿${Number(cat.shippingFee).toLocaleString()}` : 'ส่งฟรี';
+    hint.textContent = `💡 เงื่อนไขค่าส่ง: ยอดสินค้าต่ำกว่า ฿${Number(cat.shippingThreshold).toLocaleString()} ค่าส่ง ${baseText} · ตั้งแต่ ฿${Number(cat.shippingThreshold).toLocaleString()} ขึ้นไป ค่าส่ง ${aboveText} (ยอดสินค้าของคุณ ฿${sum.physicalSubtotal.toLocaleString()})`;
+    hint.hidden = false;
+  } else if(!isDigital && sum.physicalCats.length > 1) {
+    hint.textContent = `💡 สั่งรวม ${sum.involvedCats.length} หมวด ชำระเงินครั้งเดียว (คิดค่าส่งรวมรอบเดียว ${feeText})`;
+    hint.hidden = false;
+  } else {
+    hint.hidden = true;
+  }
+  if(sum.hasCookie) { document.querySelector('input[name="delivMethod"][value="ems"]').checked = true; document.getElementById('label-standard').style.display='none'; }
   else document.getElementById('label-standard').style.display='flex';
   toggleAddress();
   document.getElementById('deliveryMethodField').style.display = isDigital ? 'none' : 'block';
@@ -855,7 +955,8 @@ function goToReview() {
   const emailField = document.getElementById('femail');
   const email = emailField.value.trim();
   const notes = document.getElementById('fnotes').value.trim();
-  const isDigital = isDigitalMode(currentMode);
+  const sum = combinedCartSummary();
+  const isDigital = sum.allDigital;
   const delivMethod = isDigital ? null : document.querySelector('input[name="delivMethod"]:checked').value;
   let address = "";
 
@@ -866,25 +967,16 @@ function goToReview() {
     if (!address) return alert('กรุณากรอกที่อยู่จัดส่งค่ะ');
   }
 
-  const targetCart = modeCart(currentMode);
-  const targetMenu = modeMenu(currentMode);
+  const isMulti = sum.involvedCats.length > 1;
+  const items = sum.entries.map(e => ({
+    name: `${isMulti ? '[' + e.cat.name + '] ' : ''}${e.item.name}${e.size ? ' (' + e.size + ')' : ''}`,
+    qty: e.qty,
+    price: e.price,
+    subtotal: e.subtotal
+  }));
   
-  const items = Object.entries(targetCart).map(([cartKey, qty]) => {
-    if (cartKey.includes('|')) {
-        const [baseId, sizeName] = cartKey.split('|');
-        const m = targetMenu.find(x => String(x.id) === String(baseId));
-        const optObj = getProductOptions(m).find(s => s.name === sizeName);
-        const price = optObj ? optObj.price : m.price;
-        return { name: `${m.name} (${sizeName})`, qty: qty, price: price, subtotal: price * qty };
-    } else {
-        const m = targetMenu.find(x => String(x.id) === String(cartKey));
-        return { name: m.name, qty: qty, price: m.price, subtotal: m.price * qty };
-    }
-  });
-  
-  const subtotal = items.reduce((s, i) => s+i.subtotal, 0);
-  
-  const shipping = isDigital ? 0 : categoryShippingFee(currentMode);
+  const subtotal = sum.subtotal;
+  const shipping = sum.shipping;
   const gifts = subtotal >= 500 ? [{ name: "Lucky ticket", qty: 1, price: 0, subtotal: 0 }] : [];
   const code = String(document.getElementById('discountCodeInput').value || '').trim().toUpperCase();
   const discountEntry = code && Array.isArray(SHOP_SETTINGS.discountCodes) ? SHOP_SETTINGS.discountCodes.find(c => String(c.code).toUpperCase() === code && !c.used) : null;
@@ -897,26 +989,21 @@ function goToReview() {
   if(shipping > 0) itemsForDb.push({ name: "+ " + SHIPPING[delivMethod].label, qty: 1, subtotal: shipping });
 
   currentOrder = {
-    action: "newOrder", orderType: currentMode, requestId: orderRequestId || (orderRequestId = crypto.randomUUID()),
+    action: "newOrder", orderType: isMulti ? 'combined' : sum.involvedCats[0].id, requestId: orderRequestId || (orderRequestId = crypto.randomUUID()),
     time: new Date().toLocaleString('th-TH'),
     name, phone, email, address: isDigital ? '' : `[${SHIPPING[delivMethod].label}] ${address}`, notes,
     shippingMethod: isDigital ? '' : delivMethod, shippingFee: shipping,
-    lineItems: Object.entries(targetCart).map(([key, qty]) => {
-      const [productId, size] = key.split('|');
-      const m = targetMenu.find(x => String(x.id) === String(productId));
-      const opt = size ? getProductOptions(m).find(o => o.name === size) : null;
-      return { productId, size: size || '', optionId: opt?.id || '', qty };
-    }), discountCode: discountEntry ? code : '',
+    lineItems: sum.entries.map(e => ({ categoryId: e.categoryId, productId: e.productId, size: e.size, optionId: e.opt?.id || '', qty: e.qty })), discountCode: discountEntry ? code : '',
     items: itemsForDb, total: grandTotal 
   };
 
   document.getElementById('reviewItems').innerHTML = items.map(it => 
-    `<div class="r-item"><span>${it.name} (x${it.qty})</span><span>฿${it.subtotal}</span></div>`
+    `<div class="r-item"><span>${escapeHtml(it.name)} (x${it.qty})</span><span>฿${it.subtotal.toLocaleString()}</span></div>`
   ).join('');
   document.getElementById('reviewGifts').hidden = gifts.length === 0;
   document.getElementById('reviewGifts').innerHTML = gifts.map(gift => '<div>🎁 ของแถม: ' + escapeHtml(gift.name) + ' ×1 (ฟรี)</div>').join('');
-  document.getElementById('reviewSubtotal').textContent = `฿${subtotal}`;
-  document.getElementById('reviewShipping').textContent = isDigital ? 'ส่งทางอีเมล (ฟรี)' : `฿${shipping}`;
+  document.getElementById('reviewSubtotal').textContent = `฿${subtotal.toLocaleString()}`;
+  document.getElementById('reviewShipping').textContent = isDigital ? 'ส่งทางอีเมล (ฟรี)' : (shipping > 0 ? `฿${shipping.toLocaleString()}` : 'ส่งฟรี');
   document.getElementById('reviewDiscountRow').hidden = !discount;
   document.getElementById('reviewDiscount').textContent = `-฿${discount.toLocaleString()}`;
   document.getElementById('discountMessage').textContent = code ? (discountEntry ? `ใช้ส่วนลด ${discountType === 'amount' ? discountValue.toLocaleString() + ' บาท' : discountValue + '%' } แล้ว` : 'รหัสไม่ถูกต้องหรือใช้ไปแล้ว') : '';
@@ -957,8 +1044,7 @@ async function confirmOrder() {
     if(!response.ok) throw Error('ตรวจสอบข้อมูลร้านไม่สำเร็จ');
     const latest=await response.json();
     applyShopData(latest);
-    if(!categoryOf(currentMode)) { alert('หมวดนี้ถูกปิดไปแล้วค่ะ'); renderModeCards(); showPage('selectPage'); return; }
-    if(!validateCart()) { renderMenu(); showPage('orderPage'); return; }
+    if(!validateCart()) { renderModeCards(); showPage('selectPage'); return; }
     const oldTotal=currentOrder.total;
     goToReview();
     if(currentOrder.total !== oldTotal) { alert('ราคาสินค้าเปลี่ยนแปลง กรุณาตรวจสอบยอดใหม่ก่อนยืนยันค่ะ'); return; }
@@ -1090,6 +1176,7 @@ function loadAdminData() {
       const legacyOrders = { cookie:data.orders, merch:data.merchOrders, charity:data.charityOrders, digital:data.digitalOrders };
       ORDERS_BY_CAT = {};
       CATEGORIES.forEach(c => { ORDERS_BY_CAT[c.id] = (data.ordersByCategory && data.ordersByCategory[c.id]) || legacyOrders[c.id] || []; });
+      ORDERS_BY_CAT['__combined'] = (data.ordersByCategory && data.ordersByCategory.__combined) || [];
       
       const allOrders = Object.values(ORDERS_BY_CAT).flat();
       const totalCount = allOrders.length;
@@ -1099,7 +1186,8 @@ function loadAdminData() {
       document.getElementById('statRev').textContent = `฿${totalRev.toLocaleString()}`;
 
       renderAdminOrderNav();
-      renderAdminOrders(categoryOf(currentAdminOrderType) ? currentAdminOrderType : CATEGORIES[0]?.id); 
+      const defaultTab = (currentAdminOrderType === '__combined' || categoryOf(currentAdminOrderType)) ? currentAdminOrderType : ((ORDERS_BY_CAT['__combined']?.length ? '__combined' : CATEGORIES[0]?.id));
+      renderAdminOrders(defaultTab); 
 
       document.getElementById('setIsOpen').value = SHOP_SETTINGS.isOpen ? "true" : "false";
       document.getElementById('setIsCookieOpen').value = SHOP_SETTINGS.isCookieOpen !== false ? "true" : "false";
@@ -1117,7 +1205,8 @@ function loadAdminData() {
 }
 
 function renderAdminOrderNav() {
-  document.getElementById('adminOrderNav').innerHTML = CATEGORIES.map(c =>
+  const combinedBtn = `<button class="sub-nav-btn" data-cat="__combined" onclick="renderAdminOrders('__combined')">🛒 ออเดอร์รวมหมวด (${(ORDERS_BY_CAT['__combined'] || []).length})</button>`;
+  document.getElementById('adminOrderNav').innerHTML = combinedBtn + CATEGORIES.map(c =>
     `<button class="sub-nav-btn" data-cat="${c.id}" onclick="renderAdminOrders('${c.id}')">${escapeHtml(c.icon || '🛍️')} ${escapeHtml(c.name)} (${(ORDERS_BY_CAT[c.id] || []).length})</button>`
   ).join('');
 }
@@ -1230,9 +1319,18 @@ function renderCategoryEditor() {
       </select>
       <div class="cat-extra">
         <div>
-          <label>🚚 ค่าจัดส่ง (บาท)${isDig ? ' (ดิจิทัล = 0)' : ''}</label>
-          <input type="number" min="0" step="1" class="cat-fee" ${isDig ? 'disabled' : ''} value="${fee}" placeholder="70">
+          <label>🚚 ค่าส่งปกติ (บาท)${isDig ? ' (ดิจิทัล = 0)' : ''}</label>
+          <input type="number" min="0" step="1" class="cat-fee" ${isDig ? 'disabled' : ''} value="${fee}" placeholder="50">
         </div>
+        <div>
+          <label>💰 ถ้ายอดซื้อตั้งแต่ (บาท)</label>
+          <input type="number" min="1" step="1" class="cat-threshold" ${isDig ? 'disabled' : ''} value="${!isDig && c.shippingThreshold ? c.shippingThreshold : ''}" placeholder="เช่น 1000 (เว้นว่าง=อัตราเดียว)">
+        </div>
+        <div>
+          <label>📦 คิดค่าส่งเป็น (บาท)</label>
+          <input type="number" min="0" step="1" class="cat-fee-above" ${isDig ? 'disabled' : ''} value="${!isDig && c.shippingFeeAbove != null ? c.shippingFeeAbove : ''}" placeholder="เช่น 70 (0=ส่งฟรี)">
+        </div>
+        ${!isDig && c.shippingThreshold > 0 && c.shippingFeeAbove != null ? `<div style="grid-column:1 / -1; font-size:0.84rem; color:var(--green);">💡 ยอดต่ำกว่า ฿${Number(c.shippingThreshold).toLocaleString()} ค่าส่ง ฿${Number(fee).toLocaleString()} · ตั้งแต่ ฿${Number(c.shippingThreshold).toLocaleString()} ขึ้นไป ค่าส่ง ${Number(c.shippingFeeAbove) > 0 ? '฿' + Number(c.shippingFeeAbove).toLocaleString() : 'ส่งฟรี'}</div>` : ''}
         <div>
           <label>📅 วันเริ่มรอบขาย (ไม่ใส่ = เปิดทันที)</label>
           <input type="date" class="cat-start" value="${escapeHtml(c.saleStart || '')}">
@@ -1241,7 +1339,7 @@ function renderCategoryEditor() {
           <label>⏰ วันสิ้นสุดรอบขาย (หมดวันปิดอัตโนมัติ)</label>
           <input type="date" class="cat-end" value="${escapeHtml(c.saleEnd || '')}">
         </div>
-        <div style="grid-column:1 / -1; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+        <div style="display:flex; flex-direction:column; justify-content:flex-end; gap:6px;">
           ${statusBadge}
           ${(c.saleStart || c.saleEnd) ? `<button type="button" class="btn btn-secondary btn-small" style="width:auto;margin:0;padding:4px 10px;font-size:0.8rem;" onclick="clearCategoryDates('${c.id}')">ล้างวันขาย</button>` : ''}
         </div>
@@ -1253,8 +1351,12 @@ function toggleCategoryKind(select) {
   const row = select.closest('.cat-row');
   const isDig = select.value === 'digital';
   const feeInput = row.querySelector('.cat-fee');
+  const thInput = row.querySelector('.cat-threshold');
+  const abInput = row.querySelector('.cat-fee-above');
   feeInput.disabled = isDig;
-  if(isDig) feeInput.value = 0;
+  thInput.disabled = isDig;
+  abInput.disabled = isDig;
+  if(isDig) { feeInput.value = 0; thInput.value = ''; abInput.value = ''; }
   else if(feeInput.value === '' || Number(feeInput.value) === 0) feeInput.value = 70;
 }
 function clearCategoryDates(catId) {
@@ -1272,7 +1374,11 @@ function captureCategoryEdits() {
     cat.desc = row.querySelector('.cat-desc').value.trim();
     if(!BUILTIN_IDS.includes(cat.id)) cat.kind = row.querySelector('.cat-kind').value === 'digital' ? 'digital' : 'physical';
     const feeVal = row.querySelector('.cat-fee')?.value;
+    const thVal = row.querySelector('.cat-threshold')?.value;
+    const abVal = row.querySelector('.cat-fee-above')?.value;
     cat.shippingFee = cat.kind === 'digital' ? 0 : (feeVal === '' || feeVal == null ? 70 : Number(feeVal));
+    cat.shippingThreshold = cat.kind === 'digital' || thVal === '' || thVal == null ? null : Number(thVal);
+    cat.shippingFeeAbove = cat.kind === 'digital' || abVal === '' || abVal == null ? null : Number(abVal);
     cat.saleStart = (row.querySelector('.cat-start')?.value || '').trim();
     cat.saleEnd = (row.querySelector('.cat-end')?.value || '').trim();
   });
@@ -1285,7 +1391,7 @@ function addCategory() {
   captureAllEdits();
   if(CATEGORIES.length >= 30) return alert('เพิ่มหมวดได้สูงสุด 30 หมวดค่ะ');
   const id = 'cat' + Date.now().toString(36);
-  CATEGORIES.push({ id, name: 'หมวดใหม่', icon: '🛍️', desc: '', kind: 'physical', shippingFee: 70, saleStart: '', saleEnd: '' });
+  CATEGORIES.push({ id, name: 'หมวดใหม่', icon: '🛍️', desc: '', kind: 'physical', shippingFee: 70, shippingThreshold: null, shippingFeeAbove: null, saleStart: '', saleEnd: '' });
   MENUS[id] = [];
   renderSettingsEditors();
   const input = document.querySelector(`#categoryEditorList .cat-row[data-id="${id}"] .cat-name`);
@@ -1686,6 +1792,10 @@ function saveAdminSettings() {
   if(CATEGORIES.some(c => !c.name)) return alert('กรุณาตั้งชื่อหมวดออเดอร์ให้ครบทุกหมวดค่ะ');
   for(const c of CATEGORIES) {
     if(c.kind !== 'digital' && (!Number.isFinite(Number(c.shippingFee)) || Number(c.shippingFee) < 0)) return alert(`ค่าจัดส่งของหมวด "${c.name}" ต้องเป็นตัวเลขตั้งแต่ 0 ขึ้นไปค่ะ`);
+    if(c.kind !== 'digital' && c.shippingThreshold != null) {
+      if(!Number.isFinite(Number(c.shippingThreshold)) || Number(c.shippingThreshold) <= 0) return alert(`ยอดซื้อขั้นต่ำของหมวด "${c.name}" ต้องมากกว่า 0 ค่ะ`);
+      if(c.shippingFeeAbove == null || !Number.isFinite(Number(c.shippingFeeAbove)) || Number(c.shippingFeeAbove) < 0) return alert(`กรุณากรอก "คิดค่าส่งเป็น (บาท)" เมื่อยอดถึง ฿${c.shippingThreshold} ในหมวด "${c.name}" ด้วยค่ะ`);
+    }
     if(c.saleStart && c.saleEnd && c.saleStart > c.saleEnd) return alert(`วันสิ้นสุดรอบขายของหมวด "${c.name}" ต้องไม่ก่อนวันเริ่มรอบขายค่ะ`);
   }
   if([...document.querySelectorAll('#menuEditors .m-name')].some(input => !input.value.trim())) return alert('กรุณาใส่ชื่อสินค้าให้ครบทุกรายการ (หรือลบรายการที่ว่างออก) ค่ะ');
@@ -1728,7 +1838,7 @@ function saveAdminSettings() {
 
   const payload = { 
     action: "saveAdminSettings", revision: adminRevision, settings: newSettings, 
-    categories: CATEGORIES.map(c => ({ id:c.id, name:c.name, icon:c.icon, desc:c.desc, kind:c.kind, shippingFee: c.kind === 'digital' ? 0 : Number(c.shippingFee ?? 70), saleStart: c.saleStart || '', saleEnd: c.saleEnd || '' })),
+    categories: CATEGORIES.map(c => ({ id:c.id, name:c.name, icon:c.icon, desc:c.desc, kind:c.kind, shippingFee: c.kind === 'digital' ? 0 : Number(c.shippingFee ?? 70), shippingThreshold: c.kind === 'digital' || !c.shippingThreshold ? null : Number(c.shippingThreshold), shippingFeeAbove: c.kind === 'digital' || !c.shippingThreshold ? null : Number(c.shippingFeeAbove ?? 0), saleStart: c.saleStart || '', saleEnd: c.saleEnd || '' })),
     menus: Object.fromEntries(CATEGORIES.map(c => [c.id, modeMenu(c.id).map(m => ({
       id: m.id, image: m.image, name: m.name, desc: m.desc, price: Number(m.price),
       sizes: m.options?.length ? '' : (m.sizes || ''),
@@ -1759,6 +1869,8 @@ function showPage(id) {
   if(id === 'selectPage' && location.hash === '#admin') history.replaceState(null,'',location.pathname+location.search);
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
   document.getElementById(id).classList.add('active');
+  if(id === 'selectPage' && SHOP_SETTINGS.isOpen !== false) renderModeCards();
+  updateSharedCartBar();
   window.scrollTo(0,0);
 }
 
